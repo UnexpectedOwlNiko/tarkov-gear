@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Tarkov PvE body gear</title>
+<style>
+:root{
+  --bg:#15181d; --panel:#1e2229; --panel2:#2a303a; --line:#39414e; --ink:#e7eaef; --dim:#a3adbb;
+  --brass:#8ab8ea; --on:#10151c; --yes:#7cc79b; --yesink:#b4e2c6; --onyes:#0f1c15; --no:#858f9d; --rust:#e39a72; --warn:#f2bd9f;
+  --cell:#111418; --cellline:#8592a5; --celldiv:#3a4350; --body0:#303742; --body1:#2a3039; --pocket:#c4dcf5;
+  --r:8px; --r2:5px;
+}
+:root{
+  --c1:#6a6650; --c2:#8a8048; --c3:#ad9042; --c4:#cf9a3a; --c5:#dc7d3b; --c6:#d8593f;
+  --cond:"Bahnschrift","DIN Condensed","Roboto Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;
+  --body:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{padding:22px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:600 30px/1.1 var(--cond);margin:0}
+.status{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:14px}
+.btn{background:var(--panel2);border:1px solid var(--line);padding:8px 14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--brass)}
+.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:4px;margin-top:20px;border-bottom:2px solid var(--brass)}
+.tabs button{font:600 18px/1.2 var(--cond);background:var(--panel);border:1px solid var(--line);border-bottom:0;padding:11px 18px;cursor:pointer;color:var(--dim)}
+.tabs button[aria-selected=true]{background:var(--brass);border-color:var(--brass);color:var(--on)}
+.filters{background:var(--panel);border:1px solid var(--line);border-top:0;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+.f input,.f select,.dd summary{background:var(--cell);border:1px solid var(--line);color:var(--ink);padding:8px 10px;min-height:40px;font-size:15px}
+.f input[type=number]{width:128px}.f input[type=search]{width:190px}
+.dd{position:relative}
+.dd summary{cursor:pointer;list-style:none;min-width:190px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:28px;position:relative}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary::after{content:"";position:absolute;right:11px;top:16px;border:5px solid transparent;border-top-color:var(--dim)}
+.pop{position:absolute;z-index:5;top:calc(100% + 4px);left:0;background:var(--panel2);border:1px solid var(--brass);padding:8px;width:270px;max-width:calc(100vw - 60px);color:var(--ink);box-shadow:0 10px 24px #000a;max-height:60vh;overflow:auto}
+.pop label,.chk{display:flex;align-items:center;gap:9px;padding:6px;font-size:15px;color:var(--ink);cursor:pointer}
+.pop label:hover{background:var(--panel)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--brass);flex:none}
+.chk{min-height:40px;padding:6px 0}
+.picks{display:flex;flex-wrap:wrap;gap:6px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-top:0}
+.picks button{background:var(--cell);border:1px solid var(--line);padding:8px 14px;min-height:44px;cursor:pointer;text-align:left;font:600 16px/1.2 var(--cond)}
+.picks button small{display:block;font:400 13px/1.3 var(--body);color:var(--dim)}
+.picks button:hover{border-color:var(--brass)}
+.picks button[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 -3px 0 var(--brass);background:var(--panel2)}
+.panel{background:var(--panel);border:1px solid var(--line);border-top:0}
+.panel>summary{cursor:pointer;padding:11px 16px;color:var(--brass);font:600 16px/1.2 var(--cond)}
+.filters{border:0!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:0 28px!important;padding:2px 16px 16px!important;align-items:start!important}
+.filters fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 0;min-width:0;display:flex;flex-direction:column;gap:11px}
+.filters legend{font:600 17px/1.2 var(--cond);padding:0 10px 0 0}
+.filters .f>input,.filters .f select,.filters .dd,.filters .dd summary{width:100%;max-width:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.filters .chk{min-height:32px;padding:2px 0}
+.dual{position:relative;height:30px}
+.dual::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;background:var(--line)}
+.filters .dual input{border:0;padding:0;min-height:0;position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:30px}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:20px;height:24px;background:var(--brass);border:2px solid var(--bg);cursor:grab}
+.dual input::-moz-range-thumb{pointer-events:auto;width:18px;height:22px;background:var(--brass);border:2px solid var(--bg);border-radius:0;cursor:grab}
+.f output{color:var(--ink);font-size:15px}
+.pop small{display:block;color:var(--dim);font-size:13px}.pop .note{color:var(--dim);font-size:13px;padding:6px}
+.reach{font:600 16px/1.25 var(--cond);margin-bottom:7px}
+.reach.low{color:var(--warn)}
+.pock{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pock span{border:1px solid var(--brass);color:var(--pocket);padding:1px 7px;font-size:13px}
+.pock span.std{border-color:var(--line);color:var(--ink)}
+.pen{margin-top:9px;font-size:13px;color:var(--dim)}.pen b{color:var(--ink);font-weight:600}
+.buy{margin-left:auto}
+.count{display:flex;gap:4px 16px;align-items:center;justify-content:space-between;padding:14px 0 10px;flex-wrap:wrap}
+.count b{font:600 20px var(--cond)}
+.link{background:none;border:0;color:var(--brass);text-decoration:underline;cursor:pointer;padding:8px 0}
+.msg{border:1px solid var(--line);background:var(--panel);padding:20px;margin:16px 0}
+.msg.err{border-color:var(--c6);border-left-width:6px}
+.msg h2{margin:0 0 6px;font:600 20px var(--cond)}.msg p{margin:4px 0;max-width:70ch}
+ul.list{list-style:none;margin:0 0 40px;padding:0;display:flex;flex-direction:column;gap:6px}
+.item{position:relative;display:grid;grid-template-columns:112px minmax(200px,1.1fr) minmax(210px,1.2fr) 152px 204px;gap:18px;background:var(--panel);border:1px solid var(--line);padding:12px;align-items:start}
+.item.body{grid-template-columns:112px minmax(220px,1.1fr) minmax(260px,1.5fr) 160px}
+.item.chest{grid-template-columns:112px minmax(220px,1fr) minmax(220px,1.2fr) 120px}
+.item:hover{border-color:var(--brass)}
+.pic{width:112px;height:112px;background:var(--cell);border:1px solid var(--line);display:grid;place-items:center;color:var(--dim);font-size:12px;text-align:center}
+.pic img{max-width:104px;max-height:104px;object-fit:contain}
+.name{font:600 18px/1.25 var(--cond);background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.name::after{content:"";position:absolute;inset:0}
+.name:focus-visible{outline:0}.name:focus-visible::after{outline:2px solid var(--brass)}
+.price{font:600 22px/1.2 var(--cond);color:var(--brass);margin-top:8px}
+.sub{color:var(--dim);font-size:13px}
+.lab{font-size:13px;color:var(--dim);margin-bottom:5px}
+.cls{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;align-items:start;font-size:14px}
+.k{font:600 14px/1 var(--cond);padding:4px 7px;color:#15160f;white-space:nowrap}
+.k1{background:#9a9576}.k2{background:#b0a566}.k3{background:#c9aa56}.k4{background:#dea84a}.k5{background:#e8904e}.k6{background:#e8745a}.ku{background:#777462}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.badge{border:1px solid var(--yes);color:var(--yesink);padding:1px 7px;font-size:13px}
+.badge.need{border:1px dashed var(--rust);color:var(--warn)}
+.plates{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}
+.y{color:var(--yes);font-weight:600}.n{color:var(--no)}
+.side{margin-top:7px;font-size:13px;font-weight:600;padding:3px 6px;text-align:center;border:1px solid var(--line);color:var(--no)}
+.side.on{background:var(--yes);border-color:var(--yes);color:var(--onyes)}
+.ptype{margin-top:7px;font-size:13px;color:var(--dim)}
+.ptype.sp{border:1px dashed var(--rust);color:var(--warn);padding:3px 6px}
+.fits summary{cursor:pointer;color:var(--brass);padding:6px 0}
+.fits h3{font:600 15px/1.3 var(--cond);margin:10px 0 3px}.fits p{margin:0 0 3px;font-size:14px}
+.mini{margin-top:8px}
+svg{display:block;max-width:100%;height:auto}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--brass);padding:0;width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:#0b0c09d9}
+.dh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dh h2{font:600 22px/1.2 var(--cond);margin:0}
+.db{padding:18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(210px,1fr);gap:24px;align-items:start}
+.db>div>div+div{margin-top:16px}
+.seg{display:flex;margin-bottom:16px;border:1px solid var(--line);width:max-content;max-width:100%}
+.seg button{background:var(--cell);border:0;padding:9px 16px;min-height:42px;cursor:pointer;color:var(--dim);font:600 16px/1.2 var(--cond)}
+.seg button[aria-pressed=true]{background:var(--brass);color:var(--on)}
+.approx{border:1px dashed var(--rust);color:var(--warn);padding:7px 10px;font-size:14px;margin-top:12px}
+.src{font-size:13px;color:var(--dim);margin-top:12px}
+a{color:var(--brass)}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px;padding:16px 0 40px}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+  .item,.item.body,.item.chest{grid-template-columns:96px 1fr 1fr}
+  .pic{width:96px;height:96px}.pic img{max-width:88px;max-height:88px}
+  .item>.who{grid-column:2/-1}
+}
+@media(max-width:640px){
+  .wrap{padding:0 10px}h1{font-size:25px}
+  .tabs button{flex:1;padding:10px 6px;font-size:16px}
+  .filters{padding:12px}.f,.dd,.f input,.f select,#plate,.dd summary{width:100%!important;max-width:none}
+  .filters fieldset{margin-bottom:14px}
+  .picks{padding:10px}.picks button{flex:1 1 calc(50% - 6px)}
+  .pop{width:100%;max-width:none}
+  .item,.item.body,.item.chest{grid-template-columns:84px 1fr;gap:12px}
+  .pic{width:84px;height:84px}.pic img{max-width:78px;max-height:78px}
+  .item>.who{grid-column:2}.item>.arm{grid-column:1/-1}
+  .item>.pl,.item>.st{grid-column:auto}.item>.pl{grid-column:1/-1}.item>.st{grid-column:1/-1}
+  .plates{grid-template-columns:repeat(4,auto);justify-content:start;gap:2px 8px}
+  .side{display:inline-block}
+  .db{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* shape */
+.btn,.f input:not([type=range]),.f select,.dd summary,.picks button,.pic{border-radius:var(--r2)}
+.tabs{border-bottom:0;gap:6px}.tabs button{border-radius:var(--r) var(--r) 0 0}
+.picks{border-top:2px solid var(--brass)}
+.panel{border-radius:0 0 var(--r) var(--r)}
+.item,.msg,.pop,dialog{border-radius:var(--r)}
+.k,.badge,.side,.ptype.sp,.pock span,.approx{border-radius:4px}
+.seg{border-radius:var(--r2);overflow:hidden}.item{padding:14px}ul.list{gap:9px}
+.dual input::-webkit-slider-thumb{border-radius:5px}.dual input::-moz-range-thumb{border-radius:5px}
+.status{flex-wrap:wrap}
+.item.helmet{grid-template-columns:112px minmax(220px,1.1fr) minmax(220px,1.15fr) minmax(240px,1.25fr)}
+.bt{font:600 18px/1.2 var(--cond);margin:0 0 12px}
+.slot{margin:0 0 13px calc(var(--d)*18px);padding-left:calc(min(var(--d),1)*10px);border-left:calc(min(var(--d),1)*2px) solid var(--line)}
+.slot label{display:block;font-size:14px;margin-bottom:4px}
+.slot select{width:100%;background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:9px 10px;min-height:42px}
+.slot select:disabled{color:var(--warn);opacity:.8}
+.lock,.warn{color:var(--warn);font-size:13px}.lock{margin-top:3px}.hs{font-size:14px;line-height:1.4}
+@media(max-width:1000px){.item.helmet{grid-template-columns:96px 1fr 1fr}}
+@media(max-width:640px){.item.helmet{grid-template-columns:84px 1fr}.tabs{gap:4px}.tabs button{font-size:14.5px!important;padding:10px 3px!important}}
+/* loadout */
+.wrap{max-width:1640px;display:grid;grid-template-columns:minmax(0,1fr) 384px;column-gap:22px}
+.left{min-width:0;container-type:inline-size}
+footer{grid-column:1/-1}
+#lo{position:sticky;top:12px;align-self:start;margin-top:22px;max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 16px 16px}
+.loh{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--panel);padding:12px 0;z-index:1}
+.loh h2{font:600 20px/1.2 var(--cond);margin:0 auto 0 0}
+#loClose,#loBar{display:none}
+.lohead{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:start}
+.lobody svg{margin:2px auto 0;width:296px}
+.lor{padding:9px 0 4px}.lohead .lor:first-child{padding-top:4px}
+.lobody+.lor{border-top:1px solid var(--line);margin-top:12px}
+.lor .lab{margin:0}
+.lon{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.lohead .lon{display:block}.lohead .lon .link{display:block}
+.filters{grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr))!important}.two{align-items:end}.two{grid-template-columns:repeat(2,minmax(0,1fr))!important}.filters .dd summary{min-width:0}
+@container(max-width:1000px){.filters [data-for=armor] .two{grid-template-columns:minmax(0,1fr)!important}}
+#lo .link{text-align:left;padding:4px 0}.lon .link:first-child{font-weight:600;color:var(--ink);text-decoration:none}.lon .link:first-child:hover{text-decoration:underline}
+.lon .rm{color:var(--dim)}
+#lo .f{margin-top:7px}#lo select{width:100%;border-radius:var(--r2)}
+.lostats{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.lostats .lab{margin:13px 0 5px}
+.los{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 10px;margin:0}
+.los dt{font-size:13px;color:var(--dim)}.los dd{margin:0;font:600 18px/1.3 var(--cond)}.los small{display:block;font:400 12.5px/1.3 var(--body);color:var(--dim)}
+.eq{position:relative;z-index:1;margin-top:10px;min-width:96px}.eq[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--on)}
+.dhb{display:flex;gap:8px;flex:none}.dhb .eq{margin:0}
+.item.worn{border-color:var(--brass);box-shadow:inset 4px 0 0 var(--brass)}
+@container(max-width:1000px){
+  .item,.item.body,.item.chest,.item.helmet{grid-template-columns:96px repeat(2,minmax(0,1fr))}
+  .item.rig{grid-template-columns:96px 1.25fr 1fr 1.25fr}
+  .pic{width:96px;height:96px;grid-row:1/3}.pic img{max-width:88px;max-height:88px}
+  .item>.who{grid-column:2/-1}
+}
+@container(max-width:640px){
+  .item,.item.rig,.item.body,.item.chest,.item.helmet{grid-template-columns:84px minmax(0,1fr);gap:12px}
+  .pic{width:84px;height:84px;grid-row:auto}.pic img{max-width:78px;max-height:78px}
+  .item>.who{grid-column:2}.item>.arm,.item>.pl,.item>.st{grid-column:1/-1}
+}
+@media(max-width:1230px){
+  .wrap{display:block}body{padding-bottom:64px}
+  #loBar{display:block;position:fixed;left:12px;right:12px;bottom:10px;z-index:8;min-height:48px;background:var(--brass);color:var(--on);border:0;border-radius:var(--r);font:600 17px/1.2 var(--cond);cursor:pointer;box-shadow:0 6px 20px #000a}
+  #lo{display:none}
+  .loopen{overflow:hidden}
+  .loopen #lo{display:block;position:fixed;inset:0;z-index:9;margin:0;max-height:none;border:0;border-radius:0}
+  .loopen #loClose{display:block}
+}
+@media(min-width:641px) and (max-width:1230px){.loopen #lo{padding-inline:max(16px,calc(50vw - 230px))}}
+@media(max-width:640px){.dh{padding:12px}.dh h2{font-size:19px}.dhb .btn{padding:8px 10px;min-width:0}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="left">
+<header>
+  <div class="top">
+    <h1>Tarkov PvE body gear</h1>
+    <div class="status"><span id="when" role="status">Not loaded yet</span><button class="btn" id="refresh">Refresh data</button></div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Gear type">
+    <button role="tab" data-tab="rig">Armored rigs</button>
+    <button role="tab" data-tab="body">Body armor</button>
+    <button role="tab" data-tab="chest">Chest rigs</button>
+    <button role="tab" data-tab="helmet">Helmets</button>
+  </div>
+  <div class="picks" id="picks" role="group" aria-label="What are you shopping for?"></div>
+  <details class="panel" id="panel" open><summary>Filters</summary>
+  <form class="filters" id="filters" onsubmit="return false">
+    <fieldset data-for="armor"><legend>Protection</legend>
+      <label class="f">Front and back can reach<select id="reach"><option value="">Any class</option><option value="4">Class 4 or higher</option><option value="5">Class 5 or higher</option><option value="6">Class 6</option></select></label>
+      <label class="f">Plates it takes<select id="plate"><option value="">Any plates</option></select></label>
+      <div class="two">
+        <div class="f">Must be armored<details class="dd"><summary id="areaSum">Any area</summary><div class="pop" id="areaList"></div></details></div>
+        <label class="f">Count an area if it has<select id="mode"><option value="built">Built-in armor only</option><option value="plate">Built-in or plate slot</option></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="side">Takes side plates</label>
+    </fieldset>
+    <fieldset data-for="helmet"><legend>Helmet</legend>
+      <label class="f">Top of head can reach<select id="hcls"><option value="">Any class</option><option value="3">Class 3 or higher</option><option value="4">Class 4 or higher</option><option value="5">Class 5 or higher</option><option value="6">Class 6</option></select></label>
+      <div class="f">Must fit all of these at the same time<details class="dd"><summary id="featSum">Anything</summary><div class="pop" id="featList"></div></details></div>
+      <label class="chk"><input type="checkbox" id="masks">Include armored face masks</label>
+    </fieldset>
+    <fieldset data-for="storage"><legend>Storage</legend>
+      <div class="f"><span>Total cells: <output id="rout">any</output></span><div class="dual"><input type="range" id="rmin" aria-label="Fewest cells"><input type="range" id="rmax" aria-label="Most cells"></div></div>
+      <div class="f">Must have a pocket for<details class="dd"><summary id="pockSum">Anything</summary><div class="pop" id="pockList"></div></details></div>
+      <label class="f">How many of each<select id="pn"><option value="1">At least 1</option><option value="2">At least 2</option><option value="3">At least 3</option><option value="4">At least 4</option><option value="6">At least 6</option><option value="8">At least 8</option></select></label>
+    </fieldset>
+    <fieldset><legend>Cost and handling</legend>
+      <label class="f">Search by name<input type="search" id="q" autocomplete="off"></label>
+      <div class="two">
+        <label class="f">Max price (₽)<input type="number" id="maxp" min="0" step="1000" inputmode="numeric"></label>
+        <label class="f">Penalties no worse than<select id="pen"><option value="">Any</option><option value="0">0%</option><option value="1">1%</option><option value="3">3%</option><option value="5">5%</option></select></label>
+      </div>
+      <label class="f">Sort by<select id="sort"></select></label>
+    </fieldset>
+  </form></details>
+</header>
+<main>
+  <div id="msg"></div>
+  <div class="count" id="countRow" hidden><b id="count" aria-live="polite"></b><label class="chk buy"><input type="checkbox" id="buy">Purchasable only</label><button class="link" id="clear" type="button">Clear filters</button></div>
+  <ul class="list" id="list"></ul>
+</main>
+</div><aside id="lo" aria-labelledby="loT"></aside>
+<footer>Live PvE data from <a href="https://tarkov.dev" target="_blank" rel="noopener">tarkov.dev</a>. Prices are in roubles. This is an unofficial fan tool.</footer>
+</div>
+<button type="button" id="loBar" aria-expanded="false" aria-controls="lo">Your loadout</button>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+
+<script>
+/* ======================================================================
+   RIG ARRANGEMENTS  -  edit this block to correct a layout
+   ----------------------------------------------------------------------
+   The live data gives compartment SIZES but not POSITIONS. Positions
+   live here. If the sizes here ever stop matching the live data, the
+   page ignores the entry and shows an approximate layout instead.
+
+   at:   "WIDTHxHEIGHT@COLUMN,ROW" for each compartment, counted from 0
+         at the top left. Halves (0.5) are allowed for centered pouches.
+         "1x2@0..3,0" is shorthand for a side-by-side run: 1x2 pouches
+         at columns 0, 1, 2 and 3 of row 0.
+   from: "dev"  = position data published by tarkov.dev
+         "wiki" = read from the wiki's inside-view image
+   ids:  tarkov.dev item ids that share this arrangement
+   ====================================================================== */
+const LAYOUTS = [
+ {rig:"Crye AVS (Ranger Green, MultiCam)", from:"dev", ids:"544a5caa4bdc2d1a388b4568 67ab49aab9c7a1e18c095686", at:"1x2@0..4,0 1x1@0..4,2 2x2@0.5..2.5,3"},
+ {rig:"BlackRock", from:"dev", ids:"5648a69d4bdc2ded0b8b457b 67ab3f146d7ece17bf0096ff", at:"1x2@0..3,0 1x1@0..3,2 2x2@0,3 1x2@2..3,3"},
+ {rig:"Scav Vest, Security vest", from:"dev", ids:"572b7adb24597762ae139821 5fd4c5477a8d854fa0105061", at:"1x1@0,0 1x2@1..2,0 1x1@3,0"},
+ {rig:"6Sh112, 6B3TM-01, Khamelion", from:"dev", ids:"5929a2a086f7744f4b234d43 5d5d646386f7742797261fd9 63611865ba5b90db0c0399d1", at:"1x2@0..3,0 1x1@0..3,2"},
+ {rig:"ANA Tactical Alpha", from:"dev", ids:"592c2d1a86f7746dbe2af32a 67ab3ea96d7ece17bf0096f6 68a85ac615a5769d50029cd9", at:"1x3@0..3,0 1x2@0,3 2x2@1,3 1x2@3,3"},
+ {rig:"WARTECH TV-109 + TV-106", from:"dev", ids:"59e7643b86f7742cbf2c109a", at:"2x2@0,0 1x2@2..3,0 1x1@4,0 1x1@4,1"},
+ {rig:"WARTECH MK3 TV-104", from:"dev", ids:"5ab8dab586f77441cd04f2a2 68a986615db8a4a66404ff9a", at:"1x2@0..3,0 1x2@0..3,2 1x1@0..1,4 2x1@2,4"},
+ {rig:"ANA Tactical M2", from:"dev", ids:"5ab8dced86f774646209ec87 69412e5573dcf473e50be464 6a562a1f4281184d32097600 6a5629dfbd83cb160606681c", at:"1x2@0..3,0 1x2@0..3,2 2x1@1,4"},
+ {rig:"BlackHawk Commando, Triton", from:"dev", ids:"5b44c8ea86f7742d1627baf1 5c0e9f2c86f77432297fe0a3 5ca20abf86f77418567a43f2", at:"1x2@0..3,0 1x2@0..3,2"},
+ {rig:"5.11 TacTec", from:"dev", ids:"5b44cad286f77402a54ae7e5 67ab4b2d6f7ae4aa550bbcf6", at:"1x2@0..3,0 1x1@0..3,2 1x2@0,3 1x1@1..2,3 1x2@3,3"},
+ {rig:"6B5-15, 6B5-16 Uley", from:"dev", ids:"5c0e3eb886f7742015526062 5c0e446786f7742013381639", at:"1x2@0..3,0 1x1@1..2,2"},
+ {rig:"Poyas-A + Poyas-B", from:"dev", ids:"5c0e6a1586f77404597b4965", at:"1x1@0,0 1x2@1..3,0 1x1@4,0 1x1@0,1 1x1@4,1 1x1@0,2 1x2@1..3,2 1x1@4,2 1x1@0,3 1x1@4,3 1x1@0..4,4"},
+ {rig:"ANA Tactical M1", from:"dev", ids:"5c0e722886f7740458316a57 6a576f2105af50743903b74c", at:"1x2@0..3,0 2x2@0..2,2 1x1@0..3,4"},
+ {rig:"WARTECH TV-110 (Coyote)", from:"dev", ids:"5c0e746986f7741453628fe5", at:"1x1@0,0 1x2@0,1 1x3@1..3,0 1x1@4,0 1x2@4,1 2x2@0.5..2.5,3"},
+ {rig:"D3CRX (Ranger Green, Black), GC-BSS-MK1", from:"dev", ids:"5d5d85c586f774279a21cbdb 69d37050705756116e0a9037 5fd4c60f875c30179f5d04c2", at:"1x2@0..3,0 1x2@0,2 1x1@1..2,2 1x1@1..2,3 1x2@3,2"},
+ {rig:"D3CRX (Coyote Brown, MultiCam)", from:"wiki", ids:"6a7c84c2bcddc78fbd0f04b6 6a7c85022369e59dd307130c", at:"1x2@0..3,0 1x2@0,2 1x1@1..2,2 1x1@1..2,3 1x2@3,2 2x1@1,4"},
+ {rig:"Ars Arma A18 Skanda", from:"dev", ids:"5d5d87f786f77427997cfaef", at:"1x2@0..4,0 1x2@0..4,2 1x1@0..4,4"},
+ {rig:"SOE Micro Rig", from:"dev", ids:"5d5d8ca986f7742798716522", at:"2x2@0,0 1x2@2..3,0"},
+ {rig:"Velocity Systems MPPV", from:"dev", ids:"5df8a42886f77412640e2e75", at:"1x2@0..3,0 1x2@0..3,2 1x2@0,4 1x1@1..2,4 1x1@1..2,5 1x2@3,4"},
+ {rig:"Bank Robber, IDEA, Tasmanian Tiger SK", from:"dev", ids:"5e4abc1f86f774069619fbaa 674589d98dd67746010329e6 5fd4c4fa16cac650092f6771 628cd624459354321c4b7fa2", at:"1x2@0..3,0"},
+ {rig:"Splav Tarzan M22", from:"dev", ids:"5e4abfed86f77406a2713cf7", at:"1x2@0..3,0 1x1@0..3,2 1x1@0,3 1x1@3,3"},
+ {rig:"Ars Arma CPC MOD.1", from:"dev", ids:"5e4ac41886f77406a511c9a8", at:"1x2@0..2,0 1x1@0..2,2 1x3@3..4,0 2x2@0.5,3 1x2@3..4,3"},
+ {rig:"LBT-1961A", from:"dev", ids:"5e9db13186f7742f845ee9d3 628baf0b967de16aab5a4f36 68bee2b431902bb4d90c3a2a 69b124822c6ed131290d921f 69cfc2d7a9102bdca0080070", at:"2x2@0..2,0 1x2@0..3,2 1x1@1..2,4"},
+ {rig:"Direct Action Thunderbolt", from:"dev", ids:"5f5f41f56760b4138443b352 69b11f46f3783ec37c03a116 6a565aede592c037e10a3c16 6a565b5f9ec10bc6e30cdf46", at:"1x2@0..3,0 1x2@0..1,2 1x1@2,2 1x1@2,3 1x2@3,2"},
+ {rig:"Umka M33-SET1", from:"dev", ids:"6034cf5fffd42c541047f72e", at:"1x2@0..3,0 1x1@0..1,2 1x1@0..1,3 2x2@2,2"},
+ {rig:"CSA chest rig", from:"dev", ids:"6034d0230ca681766b6a0fb5", at:"1x3@0,0 1x2@1..2,0 1x3@3,0"},
+ {rig:"Azimut SS Zhuk", from:"dev", ids:"603648ff5a45383c122086ac 6040dd4ddcf9592f401632d2", at:"1x2@0..4,0 1x2@0..4,2"},
+ {rig:"Crye AVS (Tagilla Edition)", from:"dev", ids:"609e860ebd219504d8507525", at:"1x2@0..2,0 1x2@0..2,2"},
+ {rig:"Osprey MK4A (Protection)", from:"dev", ids:"60a3c68c37ea821725773ef5", at:"1x2@1..3,0 1x2@1..3,2 1x3@0,1 1x3@4,1 1x1@0,4 1x1@4,4 2x2@1.5,4"},
+ {rig:"Osprey MK4A (Assault)", from:"dev", ids:"60a3c70cde5f453f634816a3", at:"1x1@0..4,0 1x2@0..4,1 1x2@0..1,3 2x2@2,3 1x2@4,3"},
+ {rig:"Stich Profi MK2 (Assault)", from:"dev", ids:"60a621c49c197e4e8c4455e6 69d009aacebd777150054f78", at:"1x1@0,0 1x2@1..3,0 1x1@4,0 1x1@0,1 1x1@4,1 1x1@0,2 1x2@1..3,2 1x1@4,2"},
+ {rig:"Stich Profi MK2 (Recon)", from:"dev", ids:"60a6220e953894617404b00a 69cfbf627eaa38bd240704ad", at:"1x2@0..3,0 1x1@0..3,2 1x1@0,3 1x2@1..2,3 1x1@3,3"},
+ {rig:"Eagle Industries MMAC", from:"dev", ids:"61bc85697113f767765c7fe7", at:"1x1@0,1 1x2@1..3,0 1x1@4,1 1x2@1..3,2"},
+ {rig:"First Spear Strandhogg", from:"dev", ids:"61bcc89aef0f505f0c6cd0fc 68a85ab8ef22d08bf401fa68 69d36347705756116e0a901c", at:"1x1@0,1 1x3@1..3,0 1x1@4,1 1x1@0,2 1x1@4,2 2x2@1.5,3"},
+ {rig:"S&S PlateFrame", from:"dev", ids:"628b9784bcf6e2659e09b8a2", at:"1x2@0..4,0"},
+ {rig:"Crye CPC (Goons Edition)", from:"dev", ids:"628b9c7d45122232a872358f", at:"1x3@0,0.5 1x2@1..3,0 1x2@1..3,2 1x3@4,0.5"},
+ {rig:"NPP KlASS Bagariy", from:"dev", ids:"628d0618d1ba6e4fa07ce5a4", at:"1x1@0..4,0 1x2@0..4,1 2x2@0,3 1x2@2,3 2x2@3,3"},
+ {rig:"ECLiPSE RBAV-AF", from:"dev", ids:"628dc750b910320f4c27a732", at:"1x3@1..3,0 1x1@0,1 1x1@4,1 1x1@0,2 1x1@4,2 1x1@0,3 1x1@4,3 2x2@1.5,3"},
+ {rig:"Shellback Banshee", from:"dev", ids:"639343fce101f4caa40a4ef3", at:"1x2@0,0 1x3@1..2,0 1x2@3,0 1x1@0,2 1x1@3,2 1x2@1..2,3"},
+ {rig:"WARTECH TV-115", from:"dev", ids:"64a536392d2c4e6e970f4121 69b10ebfde4dda4a140bddb8", at:"1x2@0,1 1x3@1..3,0 1x2@4,1"},
+ {rig:"Eagle Allied MBSS", from:"dev", ids:"64a5366719bab53bd203bf33", at:"2x1@0,0 1x2@0..1,1 1x3@2,0 1x1@3,0 1x1@3,1 1x1@3,2"},
+ {rig:"Zulu Nylon Gear M4", from:"dev", ids:"64be7095047e826eae02b0c1", at:"1x2@0..2,0"},
+ {rig:"Type 56 Chicom", from:"dev", ids:"64be7110bf597ba84a0a41ea", at:"1x1@0,0 1x1@0,1 1x2@1..3,0 1x1@4,0 1x1@4,1"},
+ {rig:"Stich Defense mod.2 (MultiCam)", from:"dev", ids:"66b6295178bbc0200425f995", at:"1x2@0,1 1x3@1..2,0 1x2@3,1 1x1@0,3 2x1@1,3 1x1@3,3"},
+ {rig:"Stich Defense mod.2 (A-TACS FG, Cleanup Crew)", from:"wiki", ids:"6a7c855ba20fcf832f01ff78 6a7c8531bcddc78fbd0f04c1", at:"1x1@0..1,0 1x1@3..4,0 1x2@0..4,1 1x2@0..4,3"},
+ {rig:"Tasmanian Tiger MKIII", from:"dev", ids:"66b6295a8ca68c6461709efa", at:"1x3@0..2,0 1x2@0..2,3"},
+ {rig:"Stich Profi Plate Carrier V2", from:"dev", ids:"66b6296d7994640992013b17 68a99207aa809946e507c2f6 69cfff5920eac4535609a008 69cfff99cb69530af90a8279", at:"1x3@0..3,0 2x1@0..2,3 2x2@1,4"},
+ {rig:"LV-119 (Black Division V1)", from:"dev", ids:"689479a4a733b1602007e2eb", at:"1x2@0..4,0 2x2@0,2 1x2@2..4,2 1x1@0.5..3.5,4"},
+ {rig:"LV-119 (Black Division V2)", from:"dev", ids:"689479eb30cc5ba7be00f5ff", at:"1x2@0,0 1x3@1..3,0 1x2@4,0 1x1@0,2 1x1@4,2 1x2@0,3 3x2@1,3 1x2@4,3"},
+ {rig:"LV-119 (MultiCam Black)", from:"wiki", ids:"69e2441a18cb3157560855ec", at:"1x1@0..3,0 1x2@0..3,1 1x2@0..3,3 1x2@0,5 2x2@1,5 1x2@3,5"},
+ {rig:"Ferro FCPC V5 (Black Division)", from:"dev", ids:"689479cb47e5acd1e10be986", at:"1x2@0.5..2.5,0 1x2@0,2 2x2@1,2 1x2@3,2"},
+ {rig:"First Spear Siege-R", from:"dev", ids:"68947a4be4bf255d1b0ca746", at:"2x3@0,0 1x3@2..4,0 2x2@0,3 1x1@2..4,3 1x1@2..4,4"},
+ {rig:"6B45 (General Purpose)", from:"dev", ids:"68948ad72c87773b9f06d73f", at:"1x1@0..1,0 1x2@2..3,0 1x1@0..1,1 2x2@0,2 1x2@2..3,2"},
+ {rig:"6B45 (Medic)", from:"dev", ids:"68948aebd8f2b85fb705e2b0", at:"1x2@0,0 2x2@1,0 1x4@3,0 1x2@0,2 1x1@1..2,2 1x1@1..2,3"},
+ {rig:"6B45 (Assault)", from:"wiki", ids:"68948b118c57a8a52301d7ae", at:"1x1@0.5..2.5,0 1x2@0..3,1 1x2@0..3,3"},
+ {rig:"Crye JPC", from:"dev", ids:"693fd0e9deee848f70054999", at:"1x2@0..3,0 1x2@0..3,2 2x2@0..2,4"},
+ {rig:"Tac-Kek JayPC (Black)", from:"dev", ids:"693fd1200ec97e98040bd3f9", at:"1x2@0..4,0 1x1@1..3,2"},
+ {rig:"Tac-Kek JayPC (OD Green)", from:"dev", ids:"693fd13aa490096a05028cc8", at:"1x2@0..3,0 1x1@0,2 2x2@1,2 1x2@3,2"},
+ {rig:"PLATEminus V2 (MultiCam)", from:"wiki", ids:"6a7c84862369e59dd30712f6", at:"1x2@0..4,0 2x2@0,2 1x2@2..4,2"},
+ {rig:"PLATEminus V2 (Scourge)", from:"wiki", ids:"6a7c8432f5f1ecf7b1033aee", at:"1x3@0,0 1x3@0,3 1x1@1..2,0 2x1@1,1 2x3@1,2 1x3@3,0 1x3@3,3"},
+ {rig:"PLATEminus V2 (Wolf Gray)", from:"wiki", ids:"6a7b45c3400bf8420f0e06fe", at:"2x1@0,0 1x1@2,0 2x1@3,0 1x2@0..4,1 2x2@0.5..2.5,3"},
+ {rig:"PLATEminus V2 (Coyote Brown)", from:"wiki", ids:"6a7c845c1fa6226c17096359", at:"2x1@0,0 1x1@2,0 2x1@3,0 2x1@0,1 1x1@2,1 2x1@3,1 2x1@0,2 1x1@2,2 2x1@3,2 2x1@0.5..2.5,3 2x1@0.5..2.5,4"},
+ {rig:"FORT Gladiator-S (Lightweight)", from:"wiki", ids:"69d27ebeb855150a70092ba3", at:"1x1@0..1,0 2x1@2,0 1x2@0..3,1 2x2@1,3"},
+ {rig:"FORT Gladiator-S (Viking)", from:"wiki", ids:"69d27591df93e6952a031c84", at:"1x1@0..1,0 2x1@2,0 1x2@0..3,1 2x2@0..2,3"},
+ {rig:"FORT Gladiator-S (MultiCam)", from:"wiki", ids:"69d28cdc274c032dd804afe0", at:"1x2@0,0 1x1@1..2,1 1x2@3,0 1x1@0..1,2 1x1@0..1,3 1x2@2..3,2 2x2@0,4 1x2@2..3,4"},
+ {rig:"FORT Gladiator-S (Death is Inevitable)", from:"wiki", ids:"69d26ff4b855150a70092b8c", at:"1x3@0..2,0 1x1@0..2,3"},
+];
+/* ==================  END OF RIG ARRANGEMENTS  ========================= */
+
+/* Body areas. Keys are the zone codes in the live data. A zone that is not
+   listed here still shows up, under the name the data gives it. */
+const AREAS = {
+ "Collider Type RibcageUp":["chest","Chest"], "Collider Type SpineTop":["uback","Upper back"],
+ "Collider Type RibcageLow":["stomach","Stomach"], "Collider Type SpineDown":["lback","Lower back"],
+ "Collider Type LeftSideChestDown":["lside","Left side"], "Collider Type RightSideChestDown":["rside","Right side"],
+ "Collider Type NeckFront":["throat","Throat"], "Collider Type NeckBack":["neck","Back of neck"],
+ "Collider Type LeftUpperArm":["larm","Left shoulder/arm"], "Collider Type RightUpperArm":["rarm","Right shoulder/arm"],
+ "Collider Type Pelvis":["groin","Groin"], "Collider Type PelvisBack":["butt","Buttocks"]};
+/* Some rigs label built-in chest/back/side armor with a plate-zone code. The wiki lists those as chest and back. */
+const areaOf = z => AREAS[z] || (/plate/i.test(z) ? /left/i.test(z)?["lside","Left side"] : /right/i.test(z)?["rside","Right side"] : /back/i.test(z)?["uback","Upper back"] : /chest/i.test(z)?["chest","Chest"] : null : null);
+const ORDER = ["chest","stomach","uback","lback","lside","rside","throat","neck","larm","rarm","groin","butt"];
+const EXTRA = new Set(["throat","neck","larm","rarm","groin","butt"]);
+const PLATE_AREA = {front:"chest", back:"uback", left:"lside", right:"rside"};
+/* Plate families. A slot that accepts the first plate listed for its position counts as "standard". */
+const STD_PLATE = {front:"655746010177119f4a097ff7", back:"655746010177119f4a097ff7", left:"6557458f83942d705f0c4962", right:"6557458f83942d705f0c4962"}; // SAPI level III+, and its side version SSAPI
+const FAMILY = {br:"65573fa5655447403702a816", g4:"656f611f94b480b8a500c0db", korund:"656f664200d62bcd2e024077"}; // Granit Br4, Granit 4 (Front), Korund-VM (Front)
+/* Pocket sizes and what they are for. Sizes checked against the live item list; items can be rotated in game. */
+const POCKETS = {
+ "1x1":["Small items","Grenades, IFAK, AFAK, stims"],
+ "1x2":["Standard mags","Most 30-round mags, Salewa, CMS, graphics card"],
+ "1x3":["Long mags, Surv12","40 to 45-round mags, Surv12, MAG5-100"],
+ "2x2":["Drum mags, Grizzly","Drums, belt boxes, Grizzly"],
+ "1x4":["Extra-long item","The 13-shell M3 tube, or a 1x3 item with a cell to spare"],
+ "2x3":["Large item (2x3)","Anything up to 2x3, or two long mags"]};
+/* Quick picks. Each one only sets the filters you can see below it. */
+const PICKS = {
+ armor:[["late","Late game","Class 6 front and back",{reach:"6",sort:"best"}],
+  ["fast","Light and fast","Class 6, penalties 1% or less",{reach:"6",pen:"1",sort:"move"}],
+  ["cover","Maximum coverage","Class 6, side plates, throat and stomach",{reach:"6",side:true,areas:["chest","stomach","uback","lside","rside","throat"],sort:"best"}],
+  ["all","Everything","No filters",{sort:"best"}]],
+ helmet:[["all","Everything","Best protection first",{sort:"best"}],
+  ["nv","Night vision and headset","Not counting earbuds",{want:["nvg","headset"],sort:"best"}],
+  ["fs","Face shield and headset","Not counting earbuds",{want:["face","headset"],sort:"best"}],
+  ["nf","Night vision and jaw guard","Fits both at once",{want:["nvg","jaw"],sort:"best"}]],
+ chest:[["all","Everything","Most storage first",{sort:"cells"}],
+  ["mags","Lots of mags","Room for 8 standard mags",{pockets:["1x2"],pn:"8",sort:"cells"}],
+  ["long","Long mags","Pockets for 40-round mags or Surv12",{pockets:["1x3"],sort:"cells"}],
+  ["drum","Drum mags","At least two 2x2 pockets",{pockets:["2x2"],pn:"2",sort:"cells"}]]};
+const API = "https://json.tarkov.dev/pve/";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rub = n => "₽" + Math.round(n).toLocaleString("en-US");
+const S = {items:[], areaNames:{}, plates:{}, tab:"rig", areas:new Set(), pockets:new Set(), want:new Set(), saved:{}, pick:"late", bounds:[0,30], loading:false};
+
+/* ---------- layouts ---------- */
+function parseAt(at){
+  return at.trim().split(/\s+/).flatMap(t => {
+    const m = t.match(/^(\d+)x(\d+)@([\d.]+?)(?:\.\.([\d.]+))?,([\d.]+)$/);
+    if(!m) return [];
+    const w=+m[1], h=+m[2], a=+m[3], b=m[4]===undefined?a:+m[4], y=+m[5], out=[];
+    for(let x=a; x<=b+1e-6; x+=w) out.push({x,y,w,h});
+    return out;
+  });
+}
+const sig = g => g.map(c => c.w+"x"+c.h).sort().join(" ");
+const overlaps = p => p.some((a,i) => p.some((b,j) => j>i && a.x<b.x+b.w-.01 && b.x<a.x+a.w-.01 && a.y<b.y+b.h-.01 && b.y<a.y+a.h-.01));
+const LAYOUT_BY_ID = {};
+for(const L of LAYOUTS){ const p=parseAt(L.at); if(!overlaps(p)) L.ids.split(" ").forEach(id => LAYOUT_BY_ID[id]={place:p, from:L.from}); }
+function autoLayout(grids){            // neat centered rows, tallest compartments first
+  const cells = grids.reduce((n,g)=>n+g.w*g.h,0), max = Math.max(cells>16?5:4, ...grids.map(g=>g.w));
+  const rows=[]; let row=null;
+  [...grids].sort((a,b)=>b.h-a.h||b.w-a.w).forEach(g => {
+    if(!row || row.h!==g.h || row.w+g.w>max){ row={h:g.h,w:0,g:[]}; rows.push(row); }
+    row.g.push(g); row.w+=g.w;
+  });
+  const W=Math.max(...rows.map(r=>r.w)); let y=0; const out=[];
+  rows.forEach(r => { let x=(W-r.w)/2; r.g.forEach(g => { out.push({x,y,w:g.w,h:g.h}); x+=g.w; }); y+=r.h; });
+  return out;
+}
+function layoutFor(it){
+  const L=LAYOUT_BY_ID[it.id];
+  if(L && sig(L.place)===sig(it.grids)) return {place:L.place, approx:false, from:L.from};
+  return {place:autoLayout(it.grids), approx:true};
+}
+function gridSVG(it, u, label){
+  const {place}=it.layout, W=Math.max(...place.map(p=>p.x+p.w)), H=Math.max(...place.map(p=>p.y+p.h)), g=u*.07;
+  let s="";
+  for(const p of place){
+    const x=p.x*u+g, y=p.y*u+g, w=p.w*u-2*g, h=p.h*u-2*g; let d="";
+    for(let i=1;i<p.w;i++) d+=`M${x+w*i/p.w} ${y}v${h}`;
+    for(let i=1;i<p.h;i++) d+=`M${x} ${y+h*i/p.h}h${w}`;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--cell)" stroke="var(--cellline)" stroke-width="${u>30?1.5:1}" rx="${u*.05}"/>`+(d?`<path d="${d}" stroke="var(--celldiv)" stroke-width="1" fill="none"/>`:"");
+  }
+  return `<svg width="${W*u}" height="${H*u}" viewBox="0 0 ${W*u} ${H*u}" role="img" aria-label="${esc(label)}">${s}</svg>`;
+}
+
+/* ---------- loading ---------- */
+async function getJSON(path){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),90000);
+  try{
+    const r=await fetch(API+path,{signal:c.signal,cache:"no-cache"});
+    if(!r.ok) throw new Error(`tarkov.dev answered with error ${r.status} for "${path}".`);
+    const j=await r.json();
+    if(!j || !j.data) throw new Error(`tarkov.dev sent "${path}" in a format this page doesn't recognize.`);
+    return j.data;
+  }catch(e){
+    if(e.name==="AbortError") throw new Error("tarkov.dev took longer than 90 seconds to answer.");
+    if(e instanceof TypeError) throw new Error("Your browser couldn't reach json.tarkov.dev. You may be offline, or a blocker or firewall may be stopping it.");
+    if(e instanceof SyntaxError) throw new Error("tarkov.dev sent data that was cut off or damaged.");
+    throw e;
+  }finally{ clearTimeout(t); }
+}
+async function load(){
+  if(S.loading) return;
+  S.loading=true; $("refresh").disabled=true; $("when").textContent="Loading live PvE data…";
+  if(!S.items.length) $("msg").innerHTML=`<div class="msg"><h2>Loading live PvE data</h2><p>The full item list is large, so this can take a few seconds.</p></div>`;
+  try{
+    const [raw,en,tr,trEn]=await Promise.all([getJSON("items"),getJSON("items_en"),getJSON("traders"),getJSON("traders_en")]);
+    const items=build(raw,en,tr,trEn);
+    if(!items.length) throw new Error("tarkov.dev answered, but no rigs or body armor were in the data. Its format may have changed.");
+    S.items=items; S.loadedAt=new Date(); $("msg").innerHTML=""; buildAreas(); buildPlates(); buildPockets(); buildFeats(); render(); restoreLoadout();
+  }catch(e){
+    console.error(e);
+    $("msg").innerHTML=`<div class="msg err" role="alert"><h2>The live data didn't load</h2><p>${esc(e.message)}</p><p>${S.items.length?"The list below is from the last successful load. ":""}Press Refresh data to try again.</p></div>`;
+  }
+  $("when").textContent=S.loadedAt?"Data loaded "+S.loadedAt.toLocaleString("en-US",{month:"numeric",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}):"Data not loaded";
+  S.loading=false; $("refresh").disabled=false;
+}
+
+/* ---------- turning raw data into items ---------- */
+function build(raw,en,tr,trEn){
+  const all=Object.values(raw.items||{}), txt=k=>(k!=null&&en[k])||k;
+  const traders={}; Object.values(tr.traders||tr).forEach(t=>{ if(t&&t.id) traders[t.id]=trEn[t.name]||t.name; });
+  const type=i=>i.properties&&i.properties.propertiesType;
+  const presets={};                       // presets are never listed; only their trader offers are used
+  all.forEach(i=>{ if(type(i)==="ItemPropertiesPreset") (presets[i.properties.baseItem]=presets[i.properties.baseItem]||[]).push(i); });
+  const priceOf=i=>{
+    const offers=(i.buyFromTrader||[]).map(o=>({...o,plated:false}))
+      .concat((presets[i.id]||[]).flatMap(q=>(q.buyFromTrader||[]).map(o=>({...o,plated:true})))).filter(o=>o.priceRUB>0).sort((a,b)=>a.priceRUB-b.priceRUB);
+    const noFlea=(i.types||[]).includes("noFlea"), o=offers[0], kit=type(i)==="ItemPropertiesHelmet"?"attachments":"plates";
+    return {noFlea,flea:!noFlea&&i.avg24hPrice>0?i.avg24hPrice:null,trader:o?{price:o.priceRUB,name:traders[o.trader]||"Unknown trader",ll:o.minTraderLevel,cur:o.currency,raw:o.price,plated:o.plated&&kit,task:!!o.taskUnlock}:null};
+  };
+  const plateStats=q=>{ const p=q?priceOf(q):{flea:null,trader:null}, v=q&&q.properties||{};
+    return {...p,price:p.flea??(p.trader?p.trader.price:null),weight:q&&typeof q.weight==="number"?q.weight:null,pens:["speedPenalty","turnPenalty","ergoPenalty"].map(k=>typeof v[k]==="number"?Math.round(v[k]*1000)/10:null)}; };
+  S.areaNames={}; S.plates={};
+  const seen=new Set(), out=[];
+  for(const i of all){
+    const t=type(i);
+    if((t!=="ItemPropertiesChestRig"&&t!=="ItemPropertiesArmor") || (i.types||[]).includes("preset") || seen.has(i.id)) continue;
+    seen.add(i.id);
+    const p=i.properties, slots=p.armorSlots||[], built={}, plates={front:false,back:false,left:false,right:false}, fits={};
+    const slotsKnown=Array.isArray(p.armorSlots)||!(p.class>0);
+    for(const s of slots){
+      const id=String(s.nameId||"").toLowerCase();
+      if(Array.isArray(s.allowedPlates)){
+        const zone=(s.zones||[]).join(" ").toLowerCase();
+        const side=["left","right","front","back"].find(k=>id.includes(k))||["left","right","back"].find(k=>zone.includes(k))||(zone.includes("chest")?"front":null);
+        if(side){
+          plates[side]=true; fits[side]=s.allowedPlates;
+          for(const id of s.allowedPlates){
+            const q=(raw.items||{})[id], P=S.plates[id]=S.plates[id]||{name:q?txt(q.name).replace(/ ballistic plates?/i,""):"Unknown plate",cls:q&&q.properties&&q.properties.class||null,...plateStats(q),at:new Set()};
+            P.at.add(side==="left"||side==="right"?"side":side);
+          }
+        }
+      }else for(const z of s.zones||[]){
+        const a=areaOf(z)||[z,txt(z)]; S.areaNames[a[0]]=a[1];
+        const c=s.class>0?s.class:null;
+        if(!(a[0] in built)||(c||0)>(built[a[0]]||0)) built[a[0]]=c;
+      }
+    }
+    const grids=Array.isArray(p.grids)?p.grids.map(g=>({w:g.width,h:g.height})):null;
+    const {flea,noFlea,trader}=priceOf(i);
+    const hasArmor=slots.length>0||p.class>0, cs=Object.values(built);
+    const it={id:i.id,name:txt(i.name),img:i.image512pxLink||i.gridImageLink||i.iconLink,wiki:i.wikiLink,
+      tab:t==="ItemPropertiesArmor"?"body":hasArmor?"rig":"chest", built,plates,fits,slotsKnown,grids,flea,noFlea,
+      trader,
+      cells:grids?grids.reduce((n,g)=>n+g.w*g.h,0):null, cls:cs.length?Math.max(...cs.map(c=>c||0)):0, clsMin:cs.length?Math.min(...cs.map(c=>c||0)):0};
+    it.price=flea??(it.trader?it.trader.price:null);
+    if(grids&&grids.length) it.layout=layoutFor(it);
+    it.special=Object.keys(fits).filter(k=>!fits[k].includes(STD_PLATE[k]));   // slots that refuse standard plates
+    // Highest class the weaker of chest and back can reach, using the best plate that fits
+    const best=k=>Math.max(it.built[PLATE_AREA[k]]||0,...(fits[k]||[]).map(id=>S.plates[id].cls||0));
+    it.reachF=best("front"); it.reachB=best("back"); it.reach=Math.min(it.reachF,it.reachB);
+    const pct=v=>typeof v==="number"?Math.round(v*1000)/10:null;
+    it.pens=[pct(p.speedPenalty),pct(p.turnPenalty),pct(p.ergoPenalty)]; it.weight=typeof i.weight==="number"?i.weight:null;
+    it.pensKnown=it.pens.every(v=>v!==null); it.worst=it.pensKnown?Math.max(0,...it.pens.map(v=>-v)):null;
+    it.load=it.pensKnown?it.pens.reduce((a,v)=>a-v,0):null;
+    out.push(it);
+  }
+  const helmets=buildHelmets(raw,txt,priceOf); helmets.forEach(h=>h.price=h.flea??(h.trader?h.trader.price:null));
+  return out.concat(helmets);
+}
+
+/* ---------- filters ---------- */
+const areaKeys=()=>Object.keys(S.areaNames).sort((a,b)=>(ORDER.indexOf(a)+99)%99-(ORDER.indexOf(b)+99)%99);
+function buildAreas(){
+  const keys=areaKeys(); [...S.areas].forEach(a=>{ if(!keys.includes(a)) S.areas.delete(a); });
+  $("areaList").innerHTML=keys.map(k=>`<label><input type="checkbox" value="${esc(k)}" ${S.areas.has(k)?"checked":""}>${esc(S.areaNames[k])}</label>`).join("");
+}
+const takes=(it,id)=>Object.values(it.fits).some(l=>l.includes(id));
+const PLATE_TYPES=[
+  ["std","Standard plates (SAPI, ESAPI and similar)",it=>Object.keys(it.fits).length>0&&!it.special.length],
+  ["br","Standard plates plus Granit Br4/Br5",it=>!it.special.length&&takes(it,FAMILY.br)],
+  ["special","Needs special plates (any kind)",it=>it.special.length>0],
+  ["g4","Special: Granit 4 / 6B33 front plates",it=>takes(it,FAMILY.g4)],
+  ["korund","Special: Korund-VM / 6B12 front plates",it=>takes(it,FAMILY.korund)],
+  ["none","No plate slots",it=>it.slotsKnown&&!Object.keys(it.fits).length]];
+function plateMatch(it,v){
+  if(!v) return true;
+  const t=PLATE_TYPES.find(p=>p[0]===v);
+  return t?t[2](it):takes(it,v);
+}
+const plateLabel=p=>`${p.name} (${p.cls?"class "+p.cls:"class unknown"})`;
+function buildPlates(){
+  const v=$("plate").value, g={"Fits front and back":[],"Front only":[],"Back only":[],"Side plates":[]};
+  Object.entries(S.plates).sort((a,b)=>(b[1].cls||0)-(a[1].cls||0)||a[1].name.localeCompare(b[1].name)).forEach(e=>{
+    const a=e[1].at; g[a.has("side")?"Side plates":a.has("front")&&a.has("back")?"Fits front and back":a.has("front")?"Front only":"Back only"].push(e); });
+  $("plate").innerHTML=`<option value="">Any plates</option><optgroup label="By type">${PLATE_TYPES.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join("")}</optgroup>`
+    +Object.keys(g).filter(k=>g[k].length).map(k=>`<optgroup label="A plate you have: ${k.toLowerCase()}">${g[k].map(([id,p])=>`<option value="${esc(id)}">${esc(plateLabel(p))}</option>`).join("")}</optgroup>`).join("");
+  $("plate").value=v; if($("plate").selectedIndex<0) $("plate").value="";
+}
+const plateAreas=it=>new Set(Object.keys(PLATE_AREA).filter(k=>it.plates[k]).map(k=>PLATE_AREA[k]));
+const needsPlate=(it,a)=>!(a in it.built)&&plateAreas(it).has(a);
+const covers=(it,a,mode)=>a in it.built||(mode==="plate"&&plateAreas(it).has(a));
+const norm=(w,h)=>Math.min(w,h)+"x"+Math.max(w,h);
+function holds(it,key){                    // how many items of this size fit, rotation allowed
+  const [w,h]=key.split("x").map(Number);
+  return (it.grids||[]).reduce((n,g)=>n+Math.max(Math.floor(g.w/w)*Math.floor(g.h/h),Math.floor(g.w/h)*Math.floor(g.h/w)),0);
+}
+const pocketKeys=()=>[...new Set(S.items.flatMap(i=>(i.grids||[]).map(g=>norm(g.w,g.h))))].sort((a,b)=>{ const A=a.split("x"),B=b.split("x"); return A[0]*A[1]-B[0]*B[1]||a.localeCompare(b); });
+function buildPockets(){
+  const keys=pocketKeys(); [...S.pockets].forEach(k=>{ if(!keys.includes(k)) S.pockets.delete(k); });
+  $("pockList").innerHTML=keys.map(k=>`<label><input type="checkbox" value="${k}" ${S.pockets.has(k)?"checked":""}><span>${k}${POCKETS[k]?`<small>${esc(POCKETS[k][1])}</small>`:""}</span></label>`).join("")+`<div class="note">${keys.length?"The biggest pocket on any rig is "+keys[keys.length-1]+". Items can be rotated.":""}</div>`;
+  const c=S.items.filter(i=>i.cells!==null).map(i=>i.cells); if(!c.length) return;
+  const old=S.bounds, lo=Math.min(...c), hi=Math.max(...c), a=+$("rmin").value, b=+$("rmax").value;
+  ["rmin","rmax"].forEach(id=>{ $(id).min=lo; $(id).max=hi; });
+  $("rmin").value=!S.ready||a<=old[0]?lo:a; $("rmax").value=!S.ready||b>=old[1]?hi:b;
+  S.bounds=[lo,hi]; S.ready=true;
+}
+function filtered(){
+  const hel=S.tab==="helmet", armor=S.tab==="rig"||S.tab==="body", store=S.tab==="rig"||S.tab==="chest", q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const mode=$("mode").value, maxp=$("maxp").value===""?null:+$("maxp").value, pen=$("pen").value===""?null:+$("pen").value;
+  const lo=+$("rmin").value, hi=+$("rmax").value, ranged=lo>S.bounds[0]||hi<S.bounds[1], pn=+$("pn").value;
+  const r=S.items.filter(it=>it.tab===S.tab && q.every(w=>it.name.toLowerCase().includes(w))
+    && (maxp===null||(it.price!==null&&it.price<=maxp))
+    && (!$("buy").checked||it.price!==null)
+    && (pen===null||(it.worst!==null&&it.worst<=pen))
+    && (!store||!ranged||(it.cells!==null&&it.cells>=lo&&it.cells<=hi))
+    && (!store||[...S.pockets].every(k=>holds(it,k)>=pn))
+    && (!hel||$("masks").checked||!it.mask)
+    && (!hel||!$("hcls").value||it.topMax>=+$("hcls").value)
+    && (!hel||!S.want.size||together(it,[...S.want]))
+    && (!armor||!$("reach").value||it.reach>=+$("reach").value)
+    && (!armor||!$("side").checked||(it.plates.left&&it.plates.right))
+    && (!armor||plateMatch(it,$("plate").value))
+    && (!armor||[...S.areas].every(a=>covers(it,a,mode))));
+  const big=v=>v===null?1e9:v, side=it=>it.plates.left&&it.plates.right?0:1, n=it=>-Object.keys(it.built).length;
+  const by={
+    best:it=>it.helmet?[-it.reach,-it.cls,-Object.keys(it.armor).length,-it.feats.length,big(it.load),big(it.price)]:[-it.reach,side(it),n(it),-it.cls,big(it.load),big(it.price)],
+    move:it=>[big(it.load),big(it.weight),-it.reach,n(it),big(it.price)],
+    plow:it=>[big(it.price),-it.reach], phigh:it=>[it.price===null?0:-it.price], cells:it=>[-(it.cells||0),big(it.load),big(it.price)],
+    cls:it=>[-it.cls,-it.clsMin,n(it)]}[$("sort").value];
+  return r.sort((a,b)=>{ const x=by(a),y=by(b); for(let i=0;i<x.length;i++) if(x[i]!==y[i]) return x[i]-y[i]; return a.name.localeCompare(b.name); });
+}
+function sortOptions(want){
+  const v=want||$("sort").value, o=[];
+  if(S.tab!=="chest") o.push(["best","Best protection"]);
+  if(S.tab!=="body"&&S.tab!=="helmet") o.push(["cells","Most storage"]);
+  o.push(["move","Least penalties"],["plow","Price, low to high"],["phigh","Price, high to low"]);
+  if(S.tab==="rig"||S.tab==="body") o.push(["cls","Built-in armor class"]);
+  $("sort").innerHTML=o.map(([a,b])=>`<option value="${a}">${b}</option>`).join("");
+  $("sort").value=o.some(x=>x[0]===v)?v:o[0][0];
+}
+/* ---------- quick picks and saved filters ---------- */
+const kind=()=>S.tab==="chest"||S.tab==="helmet"?S.tab:"armor";
+const FIELDS=["hcls","q","reach","plate","mode","pn","maxp","pen","sort"];
+const readState=()=>({...Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),side:$("side").checked,masks:$("masks").checked,want:[...S.want],areas:[...S.areas],pockets:[...S.pockets],rmin:+$("rmin").value,rmax:+$("rmax").value,pick:S.pick});
+function writeState(st){
+  $("filters").reset(); S.areas=new Set(st.areas||[]); S.pockets=new Set(st.pockets||[]); S.want=new Set(st.want||[]);
+  FIELDS.forEach(f=>{ if(f!=="sort"&&st[f]!==undefined) $(f).value=st[f]; });
+  $("side").checked=!!st.side; $("masks").checked=!!st.masks;
+  $("rmin").value=st.rmin===undefined?S.bounds[0]:st.rmin; $("rmax").value=st.rmax===undefined?S.bounds[1]:st.rmax;
+  sortOptions(st.sort); S.pick=st.pick; buildAreas(); buildPockets(); buildFeats();
+}
+function buildFeats(){ $("featList").innerHTML=Object.keys(FEATS).filter(f=>f!=="cover"&&S.items.some(i=>i.helmet&&i.feats.includes(f))).map(f=>`<label><input type="checkbox" value="${f}" ${S.want.has(f)?"checked":""}>${FEATS[f]}</label>`).join(""); }
+function applyPick(id){ const p=PICKS[kind()].find(x=>x[0]===id); writeState({...p[3],pick:id}); render(); }
+function manual(){ S.pick=null; render(); }
+
+/* ---------- pieces ---------- */
+function traderText(t){
+  const n=t.cur&&t.cur!=="RUB"?` (${t.cur==="USD"?"$":t.cur==="EUR"?"€":""}${Number(t.raw).toLocaleString("en-US")})`:"";
+  return `${esc(t.name)} ${t.ll?"LL"+t.ll:"(loyalty level unknown)"}, ${rub(t.price)}${n}`+(t.plated?`, ${t.plated} included`:"")+(t.task?`, needs a quest`:"");
+}
+function priceHTML(it){
+  const t=it.trader;
+  if(it.flea!==null) return `<div class="price">${rub(it.flea)}</div><div class="sub">24-hour flea average</div><div class="sub">${t?"Trader: "+traderText(t):"No trader sells it for cash"}</div>`;
+  const why=it.noFlea?"Not allowed on the flea market":"No flea sales data for the last 24 hours";
+  if(t) return `<div class="price">${rub(t.price)}</div><div class="sub">Trader: ${traderText(t)}</div><div class="sub">${why}</div>`;
+  return `<div class="price">Not sold</div><div class="sub">${why}. No trader sells it for cash.</div>`;
+}
+function merge(keys){                      // "Left side" + "Right side" -> "Both sides"
+  const k=new Set(keys), out=[];
+  areaKeys().forEach(a=>{ if(!k.has(a)) return;
+    if(a==="lside"&&k.has("rside")) out.push("Both sides"); else if(a==="rside"&&k.has("lside")) return;
+    else if(a==="larm"&&k.has("rarm")) out.push("Shoulders/arms"); else if(a==="rarm"&&k.has("larm")) return;
+    else out.push(S.areaNames[a]); });
+  return out;
+}
+function armorHTML(it){
+  let h=`<div class="lab">Base armor, no plates</div>`;
+  const keys=Object.keys(it.built);
+  if(!it.slotsKnown) h+=`<div>Unknown</div>`;
+  else if(!keys.length) h+=`<div>None. It only protects where you add plates.</div>`;
+  else{
+    const g={}; keys.forEach(a=>{ const c=it.built[a]===null?"u":it.built[a]; (g[c]=g[c]||[]).push(a); });
+    h+=`<div class="cls">`+Object.keys(g).sort((a,b)=>(+b||0)-(+a||0)).map(c=>`<span class="k k${c}">${c==="u"?"Unknown":"Class "+c}</span><span>${esc(merge(g[c]).join(", "))}</span>`).join("")+`</div>`;
+  }
+  const ex=merge(keys.filter(a=>EXTRA.has(a))).map(n=>`<span class="badge">${esc(n)}</span>`);
+  const need=S.tab===it.tab&&$("mode").value==="plate"?[...S.areas].filter(a=>needsPlate(it,a)):[];
+  const nb=need.map(a=>`<span class="badge need">${esc(S.areaNames[a])}: needs plate</span>`);
+  if(ex.length||nb.length) h+=`<div class="badges">${ex.join("")}${nb.join("")}</div>`;
+  return h+penHTML(it);
+}
+function penHTML(it){
+  const f=v=>v===null?"unknown":v+"%", [m,t,e]=it.pens;
+  const p=it.pensKnown&&it.worst===0?`<b>No penalties</b>`:`Move <b>${f(m)}</b>, turn <b>${f(t)}</b>, ergo <b>${f(e)}</b>`;
+  return `<div class="pen">${p}<br>Weighs ${it.weight===null?"unknown":it.weight+" kg"}${Object.keys(it.fits).length?" before plates":""}</div>`;
+}
+function reachHTML(it){
+  if(!it.slotsKnown) return "";
+  if(!Object.keys(it.fits).length) return `<div class="reach low">Stuck at class ${it.reach||"0"}</div>`;
+  return `<div class="reach">${it.reachF===it.reachB?`Up to class ${it.reach||"unknown"}`:`Up to class ${it.reachF||"unknown"} front, ${it.reachB||"unknown"} back`} with plates</div>`;
+}
+function pocketHTML(it){
+  const k=pocketKeys().filter(x=>x!=="1x1"&&x!=="1x2"&&(it.grids||[]).some(g=>norm(g.w,g.h)===x||x==="1x3"||x==="2x2")&&holds(it,x)>0).reverse(), std=holds(it,"1x2");
+  if(!k.length&&!std) return "";
+  return `<div class="sub" style="margin-top:7px">Fits up to (one type at a time)</div><div class="pock" style="margin-top:4px">${k.map(x=>`<span title="${esc(POCKETS[x]?POCKETS[x][1]:"Pocket size "+x)}">${holds(it,x)} × ${esc(POCKETS[x]?POCKETS[x][0]:x+" items")}</span>`).join("")}${std?`<span class="std" title="${esc(POCKETS["1x2"][1])}">${std} × Standard mags</span>`:""}</div>`;
+}
+function platesHTML(it){
+  if(!it.slotsKnown) return `<div class="lab">Plate slots</div><div>Unknown</div>`;
+  const P=it.plates, row=(n,k)=>`<span>${n}</span><span class="${P[k]?"y":"n"}">${P[k]?"Yes":"No"}</span>`;
+  const s=P.left&&P.right;
+  return `${reachHTML(it)}<div class="lab">Plate slots</div><div class="plates">${row("Front","front")}${row("Back","back")}${row("Left side","left")}${row("Right side","right")}</div><div class="side ${s?"on":""}">${s?"Takes side plates":P.left||P.right?"One side plate only":"No side plates"}</div>${plateTypeHTML(it)}`;
+}
+const slotNames=k=>[k.includes("front")&&"front",k.includes("back")&&"back",(k.includes("left")||k.includes("right"))&&"sides"].filter(Boolean).join(", ");
+function plateTypeHTML(it){
+  if(!Object.keys(it.fits).length) return "";
+  if(it.special.length) return `<div class="ptype sp">Special plates only: ${slotNames(it.special)}</div>`;
+  return `<div class="ptype">Standard plates${takes(it,FAMILY.br)?", also Granit Br4/Br5":""}</div>`;
+}
+function fitsHTML(it){
+  const seen={}; Object.keys(it.fits).forEach(k=>{ const id=[...it.fits[k]].sort().join(); (seen[id]=seen[id]||[]).push(k); });
+  if(!Object.keys(seen).length) return "";
+  return `<details class="fits"><summary>Plates that fit</summary>`+Object.values(seen).map(ks=>{
+    const g={}; it.fits[ks[0]].forEach(id=>{ const p=S.plates[id],c=p.cls||0; (g[c]=g[c]||[]).push(p.name); });
+    const n=slotNames(ks); return `<h3>${n[0].toUpperCase()+n.slice(1)}</h3>`+Object.keys(g).sort((a,b)=>b-a).map(c=>`<p><b>${+c?"Class "+c:"Class unknown"}:</b> ${esc(g[c].sort().join(", "))}</p>`).join("");
+  }).join("")+`</details>`;
+}
+function breakdown(it){
+  const m={}; it.grids.forEach(g=>{ const k=g.w+"x"+g.h; m[k]=(m[k]||0)+1; });
+  return Object.entries(m).sort((a,b)=>{ const A=a[0].split("x"),B=b[0].split("x"); return B[0]*B[1]-A[0]*A[1]||a[0].localeCompare(b[0]); }).map(([k,n])=>`${n} of ${k}`).join(", ");
+}
+function storageHTML(it,mini){
+  if(!it.grids) return `<div class="lab">Storage</div><div>Unknown</div>`;
+  if(!it.grids.length) return `<div class="lab">Storage</div><div>None</div>`;
+  return `<div class="lab">Storage</div><div><b>${it.cells} cells</b> in ${it.grids.length} compartments</div><div class="sub">${breakdown(it)}</div>${pocketHTML(it)}`+(mini?`<div class="mini">${gridSVG(it,17,"Small drawing of the compartments")}${it.layout.approx?`<div class="sub">Approximate arrangement</div>`:""}</div>`:"");
+}
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>{ const on=b.dataset.tab===S.tab; b.setAttribute("aria-selected",on); b.tabIndex=on?0:-1; });
+  document.querySelectorAll('[data-for=armor]').forEach(e=>e.hidden=S.tab==="chest"||S.tab==="helmet");
+  document.querySelectorAll("[data-for=helmet]").forEach(e=>e.hidden=S.tab!=="helmet");
+  document.querySelectorAll('[data-for=storage]').forEach(e=>e.hidden=S.tab==="body"||S.tab==="helmet");
+  $("picks").innerHTML=PICKS[kind()].map(p=>`<button type="button" data-pick="${p[0]}" aria-pressed="${S.pick===p[0]}">${p[1]}<small>${p[2]}</small></button>`).join("");
+  $("featSum").textContent=S.want.size?[...S.want].map(f=>FEATS[f]).join(" + "):"Anything";
+  $("pockSum").textContent=S.pockets.size?pocketKeys().filter(k=>S.pockets.has(k)).join(" + "):"Anything";
+  { const a=+$("rmin").value,b=+$("rmax").value; $("rout").textContent=S.ready&&(a>S.bounds[0]||b<S.bounds[1])?`${a} to ${b}`:"any"; }
+  $("areaSum").textContent=S.areas.size?areaKeys().filter(a=>S.areas.has(a)).map(a=>S.areaNames[a]).join(" + "):"Any area";
+  if(!S.items.length) return;
+  const r=filtered(), total=S.items.filter(i=>i.tab===S.tab&&(!i.mask||$("masks").checked)).length;
+  $("countRow").hidden=false;
+  $("count").textContent=r.length===total?`${total} items`:`${r.length} of ${total} items`;
+  $("list").innerHTML=r.length?r.map(it=>`<li class="item ${it.tab}${worn(it)?" worn":""}">
+    <div class="pic">${/^https:/.test(it.img||"")?`<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.replaceWith('No picture')">`:"No picture"}</div>
+    <div class="who"><button class="name" data-id="${esc(it.id)}">${esc(it.name)}</button>${priceHTML(it)}${eqBtn(it)}</div>
+    ${it.helmet?helmetRow(it):it.tab!=="chest"?`<div class="arm">${armorHTML(it)}</div><div class="pl">${platesHTML(it)}</div>`:""}
+    ${it.tab==="chest"?`<div class="st">${storageHTML(it,false)}${penHTML(it)}</div><div class="st">${it.layout?gridSVG(it,17,"Small drawing of the compartments")+(it.layout.approx?`<div class="sub">Approximate arrangement</div>`:""):""}</div>`:it.tab==="rig"?`<div class="st">${storageHTML(it,true)}</div>`:""}
+  </li>`).join(""):`<li class="msg"><h2>Nothing matches these filters</h2><p>Loosen a filter, or press Clear filters to see everything.</p></li>`;
+}
+
+/* ---------- inside view / body diagram ---------- */
+function bodySVG(it,on){                          // on = plate class per slot, only used by the loadout
+  const col=a=>a in it.built?(it.built[a]?`var(--c${it.built[a]})`:"#777462"):"var(--body0)";
+  const part=(a,shape,x,y)=>{ const on=a in it.built;
+    return `<g><title>${esc((S.areaNames[a]||a)+(on?": class "+(it.built[a]||"unknown"):": not armored"))}</title>${shape.replace("/>",` fill="${col(a)}" stroke="var(--panel)" stroke-width="2"/>`)}${on?`<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="#15160f">${it.built[a]||"?"}</text>`:""}</g>`; };
+  const plain=`fill="var(--body1)" stroke="var(--panel)" stroke-width="2"`;
+  const plate=(k,x,y,w,h)=>on&&on[k]?`<g><title>${{front:"Front",back:"Back",left:"Left side",right:"Right side"}[k]} plate: class ${on[k]}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${on[k]>0?`var(--c${on[k]})`:"#777462"}" stroke="var(--ink)" stroke-width="2"/><text x="${x+w/2}" y="${y+h/2+(w>30?9:5)}" text-anchor="middle" font-size="${w>30?26:15}" font-weight="700" fill="#15160f">${on[k]}</text></g>`:it.plates[k]?`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`:"";
+  const base=`<ellipse cx="90" cy="30" rx="20" ry="25" ${plain}/><path d="M23 158h22l-3 70h-16z" ${plain}/><path d="M135 158h22l-3 70h-16z" ${plain}/><path d="M52 262h36l-3 100h-26z" ${plain}/><path d="M92 262h36l-7 100h-26z" ${plain}/>`;
+  const armL=`<path d="M48 78q-22 6-24 34l-2 44h24l6-44z"/>`, armR=`<path d="M132 78q22 6 24 34l2 44h-24l-6-44z"/>`;
+  const fig=(front)=>{
+    // front view: the wearer's right is on the viewer's left
+    const L=front?"right":"left", R=front?"left":"right", sl=front?"rside":"lside", sr=front?"lside":"rside", al=front?"rarm":"larm", ar=front?"larm":"rarm";
+    return base+part(al,armL,36,130)+part(ar,armR,144,130)
+     +part(front?"throat":"neck",`<path d="M76 52h28l6 20H70z"/>`,90,68)
+     +part(front?"chest":"uback",`<path d="M70 72h40l22 8-4 66H52l-4-66z"/>`,90,100)
+     +part(sl,`<path d="M52 146h17v66H54z"/>`,61,184)+part(sr,`<path d="M111 146h17l-2 66h-15z"/>`,119,184)
+     +part(front?"stomach":"lback",`<path d="M69 146h42v66H69z"/>`,90,184)
+     +part(front?"groin":"butt",`<path d="M54 212h72l4 50h-34l-6-10-6 10H50z"/>`,90,237)
+     +plate(front?"front":"back",64,84,52,70)+plate(L,51,150,17,42)+plate(R,112,150,17,42);
+  };
+  return `<svg width="420" height="396" viewBox="0 0 420 396" role="img" aria-label="Front and back body diagram of protected areas"><g transform="translate(15 0)">${fig(true)}</g><g transform="translate(225 0)">${fig(false)}</g><text x="105" y="388" text-anchor="middle" fill="var(--dim)" font-size="15">Front</text><text x="315" y="388" text-anchor="middle" fill="var(--dim)" font-size="15">Back</text></svg>${on?"":`
+  <div class="src">Numbers show the built-in armor class. Dashed outlines are plate slots, which protect nothing until you add a plate. Dark areas are unprotected.</div>`}`;
+}
+function openItem(id){
+  const it=S.items.find(i=>i.id===id); if(!it) return;
+  if(it.helmet){ openHelmet(it); return; }
+  let main;
+  if(it.tab==="body") main=bodySVG(it);
+  else if(!it.layout) main=`<div>Compartments: ${it.grids?"None":"Unknown"}</div>`;
+  else main=gridSVG(it,72,"Empty inside of "+it.name)+(it.layout.approx?`<div class="approx">Sizes correct, arrangement approximate</div>`:`<div class="src">Arrangement matched to ${it.layout.from==="wiki"?"the wiki's inside view":"tarkov.dev's layout data"}</div>`);
+  if(it.tab==="rig") main=`<div class="seg" role="group" aria-label="Show"><button type="button" data-view="store" aria-pressed="true">Storage</button><button type="button" data-view="armor" aria-pressed="false">Armored areas</button></div><div data-pane="store">${main}</div><div data-pane="armor" style="margin-top:0" hidden>${it.slotsKnown?bodySVG(it):"Armored areas: Unknown"}</div>`;
+  const link=/^https:/.test(it.wiki||"")?`<div><a href="${esc(it.wiki)}" target="_blank" rel="noopener">Open the wiki page</a></div>`:"";
+  $("dlg").innerHTML=`<div class="dh"><h2 id="dlgT">${esc(it.name)}</h2><span class="dhb">${eqBtn(it)}<button class="btn" id="x">Close</button></span></div>
+  <div class="db"><div>${main}</div><div><div>${priceHTML(it)}</div>${it.tab!=="body"?`<div>${storageHTML(it,false)}${it.tab==="chest"?penHTML(it):""}</div>`:""}${it.tab!=="chest"?`<div>${armorHTML(it)}</div><div>${platesHTML(it)}${fitsHTML(it)}</div>`:""}${link}</div></div>`;
+  $("dlg").querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
+    $("dlg").querySelectorAll("[data-view]").forEach(o=>o.setAttribute("aria-pressed",o===b));
+    $("dlg").querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.view);
+  });
+  $("x").onclick=()=>$("dlg").close(); $("dlg").showModal(); $("dlg").scrollTop=0;
+}
+
+/* ======================  HELMETS  =====================================
+   Slots, what fits them and what blocks what all come from the live data.
+   Nothing about compatibility is written by hand here.
+   ====================================================================== */
+const HEAD = {
+ "Collider Type ParietalHead":["top","Top"], "Collider Type BackHead":["back","Back"], "Collider Type Ears":["ears","Ears"],
+ "Collider Type Eyes":["eyes","Eyes"], "Collider Type Jaw":["jaw","Jaw"], "Collider Type HeadCommon":["face","Face"],
+ "Collider Type NeckBack":["nape","Back of neck"], "Collider Type NeckFront":["throat","Throat"]};
+const FEATS = {nvg:"Night vision",thermal:"Thermal",headset:"Over-ear or attached headset",rac:"Attachable headset",face:"Face shield",jaw:"Jaw guard",side:"Side armor",topp:"Extra top armor",neck:"Neck guard",light:"Light or laser",cover:"Cover"};
+const HS = "headset";                              // stands for a headset worn under the helmet
+const H = {items:{},names:{},headsets:[],cache:new Map(),builds:{}};
+const headKey = z => HEAD[z] ? HEAD[z][0] : z;
+function buildHelmets(raw,txt,priceOf){
+  const src=raw.items||{}, cats=raw.itemCategories||{}, type=i=>i&&i.properties&&i.properties.propertiesType, list=[];
+  H.items={}; H.names={}; H.cache.clear(); const attached=new Set();
+  const catName=c=>cats[c]?String(txt(cats[c].name)):"";
+  const pct=v=>typeof v==="number"?Math.round(v*1000)/10:null;
+  const get=id=>{
+    if(H.items[id]) return H.items[id];
+    const i=src[id]; if(!i) return null;
+    const p=i.properties||{}, names=(i.categories||[]).map(catName);
+    const o=H.items[id]={id,name:txt(i.name),type:type(i)||"",cats:i.categories||[],catNames:names,noItems:new Set(i.conflictingItems||[]),noCats:i.conflictingCategories||[],noSlots:i.conflictingSlotIds||[],
+      blocksHS:!!(i.blocksHeadphones||p.blocksHeadset),weight:typeof i.weight==="number"?i.weight:null,armor:{},slots:[],...priceOf(i)};
+    if(/Armor|Helmet/.test(o.type)){
+      o.pens=[pct(p.speedPenalty),pct(p.turnPenalty),pct(p.ergoPenalty)];
+      const add=(zs,c)=>(zs||[]).forEach(z=>{ const k=headKey(z); H.names[k]=HEAD[z]?HEAD[z][1]:String(txt(z)).split(", ").pop(); o.armor[k]=Math.max(o.armor[k]||0,c||0); });
+      if(Array.isArray(p.armorSlots)&&p.armorSlots.length) p.armorSlots.forEach(s=>add(s.zones,s.class)); else add(p.zones||p.headZones,p.class);
+    }
+    o.slots=(p.slots||[]).map(s=>{ const f=s.filters||{}, no=new Set(f.excludedItems||[]);
+      return {id:s.nameId,can:(f.allowedItems||[]).filter(x=>!no.has(x)&&src[x])}; }).filter(s=>s.can.length);
+    o.slots.forEach(s=>s.can.forEach(x=>{ attached.add(x); get(x); }));
+    o.feat=featOf(o); return o;
+  };
+  Object.values(src).filter(i=>type(i)==="ItemPropertiesHelmet"&&!(i.types||[]).includes("preset")).forEach(i=>{
+    const o=get(i.id), p=i.properties, cls=o.armor.top===undefined?(p.class||0):o.armor.top;
+    const it={...o,helmet:true,tab:"helmet",img:i.image512pxLink||i.gridImageLink||i.iconLink,wiki:i.wikiLink,built:{},plates:{},fits:{},special:[],slotsKnown:true,grids:null,cells:null,
+      mask:o.catNames.some(n=>/^face ?cover$/i.test(n)),cls,clsMin:cls,noEyes:!!p.blocksEyewear};
+    it.pensKnown=it.pens.every(v=>v!==null); it.worst=it.pensKnown?Math.max(0,...it.pens.map(v=>-v)):null; it.load=it.pensKnown?it.pens.reduce((a,v)=>a-v,0):null;
+    list.push(it);
+  });
+  H.headsets=Object.values(src).filter(i=>type(i)==="ItemPropertiesHeadphone"&&!attached.has(i.id)).map(i=>get(i.id).id);
+  list.forEach(it=>{ it.chains=chainsOf(it); it.feats=Object.keys(FEATS).filter(f=>together(it,[f]));
+    it.topMax=Math.max(it.cls,...it.chains.map(c=>c[c.length-1][1]).filter(id=>!blockers(it,{},id,"")[0]).map(id=>H.items[id].armor.top||0)); it.reach=it.topMax; });
+  return list;
+}
+function featOf(o){
+  const a=o.armor, n=o.name;
+  if(o.catNames.some(c=>/thermal/i.test(c))) return "thermal";
+  if(o.type==="ItemPropertiesNightVision") return "nvg";
+  if(o.type==="ItemPropertiesHeadphone") return "rac";
+  if(/Armor/.test(o.type)) return a.eyes?"face":a.jaw||a.face?"jaw":a.ears?"side":a.top?"topp":a.nape||a.throat||a.back?"neck":"other";
+  if(/\bcover\b/i.test(n)) return "cover";
+  if(o.slots.length||/mount|adapter|railband|\brail\b/i.test(n)) return "mount";
+  return o.type==="ItemPropertiesWeaponMod"?"light":"other";
+}
+/* Every way to attach something, as a list of [slot path, item] steps (a mount first, then the goggles on it). */
+function chainsOf(it){
+  const out=[], go=(o,path,chain,depth)=>o.slots.forEach(s=>s.can.forEach(id=>{ const c=[...chain,[path+s.id,id]]; out.push(c); if(depth<4) go(H.items[id],path+s.id+"/",c,depth+1); }));
+  go(it,"",[],0); return out;
+}
+/* ---------- the lock-out rules ---------- */
+function clash(a,b){ return a.noItems.has(b.id)||b.noItems.has(a.id)||a.noCats.some(c=>b.cats.includes(c))||b.noCats.some(c=>a.cats.includes(c)); }
+function blockers(it,build,id,path){               // which installed parts stop this item from going in this slot
+  const c=H.items[id], out=[], hs=path===HS, slot=path.split("/").pop();
+  const test=(x,where)=>{ if(clash(c,x)||(hs&&x.blocksHS)||(where===HS&&c.blocksHS)||x.noSlots.includes(slot)||c.noSlots.includes(where.split("/").pop())) out.push(x); };
+  test(H.items[it.id],"");
+  for(const p in build) if(p!==path&&!p.startsWith(path+"/")) test(H.items[build[p]],p);
+  return out;
+}
+const isBud=o=>/earplug|earbud|in-ear/i.test(o.name);
+const model=o=>o.name.replace(/ \(.*/,"").replace(/ (active|Digital|tactical|Hearing Protection)\b/gi,"").replace(/ (headset|earplug)$/i,"").trim();
+/* One short line on headsets instead of a list: earbuds only, any, all but a few, or only a few. */
+function headsetNote(it,build){
+  const on=Object.values(build).map(id=>H.items[id]), att=on.find(o=>o.feat==="rac");
+  if(att) return {t:`${att.name} is attached, so no other headset fits.`};
+  const g={}; let why=new Set();
+  H.headsets.forEach(id=>{ const b=blockers(it,build,id,HS), o=H.items[id], m=g[model(o)]=g[model(o)]||{ok:0,no:0,bud:isBud(o)}; b.length?m.no++:m.ok++; b.forEach(x=>{ if(x.id!==it.id) why.add(x.name); }); });
+  const ms=Object.keys(g), over=ms.filter(m=>!g[m].bud), buds=ms.filter(m=>g[m].bud&&g[m].ok), yes=over.filter(m=>g[m].ok), no=over.filter(m=>!g[m].ok);
+  if(!ms.length) return {t:"Headset fit unknown"};
+  const nm=m=>m+(g[m].no&&g[m].ok?" (some colors)":""), by=why.size?` That's because of the ${[...why].join(" and ")}.`:"";
+  if(!yes.length) return {warn:true,t:(buds.length?`Earbuds only (${buds.join(" or ")}).`:"No headset fits.")+by};
+  if(!no.length&&!yes.some(m=>g[m].no)) return {t:"Any headset works."};
+  if(yes.length>no.length) return {warn:true,t:`Most headsets work.`+(no.length?` Not ${no.join(", ")}.`:" A few colors don't fit.")+by};
+  return {warn:true,t:`Only works with ${yes.map(nm).join(", ")}${buds.length?" or earbuds":""}.`+by};
+}
+function together(it,feats){                       // can the helmet carry all of these at the same time?
+  const key=it.id+"|"+[...feats].sort().join(); if(H.cache.has(key)) return H.cache.get(key);
+  const go=(i,build)=>{
+    if(i===feats.length) return true;
+    const f=feats[i], opts=f===HS?[...H.headsets.filter(id=>!isBud(H.items[id])).map(id=>[[HS,id]]),...it.chains.filter(c=>H.items[c[c.length-1][1]].feat==="rac")]:it.chains.filter(c=>H.items[c[c.length-1][1]].feat===f);
+    return opts.some(ch=>{ const b={...build}; for(const [p,id] of ch){ if(b[p]===id) continue; if(b[p]||blockers(it,b,id,p).length) return false; b[p]=id; } return go(i+1,b); });
+  };
+  const r=go(0,{}); H.cache.set(key,r); return r;
+}
+/* ---------- list row ---------- */
+function headHTML(armor,label){
+  const g={}; Object.keys(armor).forEach(k=>(g[armor[k]||"u"]=g[armor[k]||"u"]||[]).push(H.names[k]||k));
+  const ks=Object.keys(g).sort((a,b)=>(+b||0)-(+a||0));
+  return `<div class="lab">${label}</div>`+(ks.length?`<div class="cls">${ks.map(c=>`<span class="k k${c}">${c==="u"?"Unknown":"Class "+c}</span><span>${esc(g[c].join(", "))}</span>`).join("")}</div>`:`<div>Not armored</div>`);
+}
+function helmetRow(it){
+  const up=it.topMax>it.cls?`<div class="ptype">Top can reach class ${it.topMax} with add-on armor</div>`:"";
+  const f=it.feats.filter(x=>x!==HS), hs=headsetNote(it,{});
+  return `<div class="arm">${headHTML(it.armor,"Protection as bought")}${up}${penHTML(it)}</div>
+  <div class="st"><div class="lab">You can add</div>${f.length?`<div class="pock" style="margin-top:0">${f.map(x=>`<span>${FEATS[x]}</span>`).join("")}</div>`:"<div>No attachments</div>"}
+  <div class="lab" style="margin:9px 0 2px">Headset</div><div class="hs${hs.warn?" warn":""}">${esc(hs.t)}</div></div>`;
+}
+/* ---------- builder ---------- */
+function slotLabel(slot,cans){
+  const c=[...new Set(cans.map(id=>H.items[id].feat))].filter(f=>f!=="mount"&&f!=="other").map(f=>FEATS[f]);
+  if(/nvg/i.test(slot)&&!c.includes(FEATS.nvg)&&!c.includes(FEATS.thermal)) c.unshift("Night vision");
+  return c.length?c.join(", ").replace(/, (\w)/g,(m,x)=>", "+x.toLowerCase()):/mount|tactical|flash/i.test(slot)?"Light or laser mount":"Extra";
+}
+const shortBlock=b=>b.map(x=>x.helmet||x.type==="ItemPropertiesHelmet"?"this helmet":x.name).join(" and ");
+function slotHTML(it,build,o,path,depth){
+  return o.slots.map(s=>slotBox(it,build,path+s.id,slotLabel(s.id,s.can),s.can,depth)).join("");
+}
+function slotBox(it,build,p,label,cans,depth){
+  const cur=build[p], rows=cans.map(id=>({o:H.items[id],b:blockers(it,build,id,p)}));
+  const g={}; rows.sort((a,b)=>a.o.name.localeCompare(b.o.name)).forEach(r=>{ const k=r.b.length?"Locked by your other choices":FEATS[r.o.feat]||(r.o.feat==="mount"?"Mounts":"Other"); (g[k]=g[k]||[]).push(r); });
+  const cl=o=>{ const m=Math.max(0,...Object.values(o.armor)); return m?` (class ${m})`:""; };
+  const locked=rows.filter(r=>r.b.length), by=[...new Set(locked.flatMap(r=>r.b.map(x=>shortBlock([x]))))], open=rows.length-locked.length;
+  const order=Object.keys(g).sort((a,b)=>/^Locked/.test(a)-/^Locked/.test(b));
+  const opts=order.map(k=>`<optgroup label="${esc(k)}">${g[k].map(r=>`<option value="${r.o.id}" ${r.o.id===cur?"selected":""} ${r.b.length?"disabled":""}>${esc(r.o.name+cl(r.o)+(r.b.length?", blocked by "+shortBlock(r.b):""))}</option>`).join("")}</optgroup>`).join("");
+  const id="s_"+p.replace(/\W/g,"_");
+  return `<div class="slot" style="--d:${depth}"><label for="${id}">${esc(label)}</label><select id="${id}" data-path="${esc(p)}" ${!open&&!cur?"disabled":""}><option value="">${open||cur?"Empty":"Locked"}</option>${opts}</select>
+  ${locked.length?`<div class="lock">${open?`${locked.length} of ${rows.length} locked`:"All locked"} by ${esc(by.slice(0,3).join(", "))}${by.length>3?" and more":""}</div>`:""}${cur?`<div class="sub">${partPrice(H.items[cur])}</div>`:""}</div>`
+  +(cur?slotHTML(it,build,H.items[cur],p+"/",depth+1):"");
+}
+const partPrice=o=>o.flea!==null?rub(o.flea)+" on the flea":o.trader?traderText(o.trader):"No cash price";
+function headSVG(a){
+  const part=(k,shape,x,y)=>`<g><title>${esc((H.names[k]||HEAD["Collider Type "+k]||k)+(a[k]?": class "+a[k]:": not armored"))}</title>${shape.replace("/>",` fill="${a[k]?`var(--c${a[k]})`:"var(--body0)"}" stroke="var(--panel)" stroke-width="3"/>`)}${a[k]?`<text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="700" fill="#15160f">${a[k]}</text>`:""}</g>`;
+  return `<svg width="210" height="215" viewBox="0 0 210 215" role="img" aria-label="Side view of the head showing protected areas"><path d="M62 150h70l8 60H48z" fill="var(--body1)" stroke="var(--panel)" stroke-width="3"/>`
+  +part("face",`<path d="M136 78h32l14 38-12 6v20h-34z"/>`,150,122)
+  +part("top",`<path d="M34 78C34 34 66 12 104 12s64 26 66 66z"/>`,102,52)+part("back",`<path d="M34 78h40v70H52C38 128 32 104 34 78z"/>`,54,116)
+  +part("ears",`<path d="M74 78h36v50H74z"/>`,92,109)+part("eyes",`<path d="M110 78h60l5 26h-65z"/>`,140,97)
+  +part("jaw",`<path d="M74 128h36v-24h65l7 14-12 6v22l-14 14H96l-22-12z"/>`,134,140)
+  +part("nape",`<path d="M52 148h32v34H50z"/>`,68,171)+(a.throat?part("throat",`<path d="M84 160h48v24H84z"/>`,108,178):"")+`</svg>`;
+}
+function openHelmet(it,focus){
+  const build=H.builds[it.id]=H.builds[it.id]||{}, parts=Object.entries(build).map(([p,id])=>({p,o:H.items[id]})), mods=parts.map(x=>x.o);
+  const armor={...it.armor}; mods.forEach(o=>Object.keys(o.armor).forEach(k=>armor[k]=Math.max(armor[k]||0,o.armor[k])));
+  const all=[it,...parts.map(x=>x.o)], priceOf=o=>o.flea!==null?o.flea:o.trader?o.trader.price:null, none=all.filter(o=>priceOf(o)===null), cost=all.reduce((n,o)=>n+(priceOf(o)||0),0);
+  const wt=all.some(o=>o.weight===null)?null:Math.round(all.reduce((n,o)=>n+o.weight,0)*100)/100;
+  const pens=[0,1,2].map(i=>[it,...mods].reduce((n,o)=>n+(o.pens&&o.pens[i]||0),0)).map(v=>Math.round(v*10)/10);
+  const hn=headsetNote(it,build), canAttach=hn.warn&&it.chains.some(c=>{ const [p,id]=c[c.length-1]; return H.items[id].feat==="rac"&&!build[p]&&!blockers(it,build,id,p).length; }), hs=`<div class="slot" style="--d:0"><div class="lab">Headset</div><div class="hs${hn.warn?" warn":""}">${esc(hn.t)}${canAttach?" You can still attach one above.":""}</div></div>`;
+  const slots=slotHTML(it,build,it,"",0);
+  $("dlg").innerHTML=`<div class="dh"><h2 id="dlgT">${esc(it.name)}</h2><span class="dhb">${eqBtn(it)}<button class="btn" id="x">Close</button></span></div>
+  <div class="db hel"><div><h3 class="bt">Build it</h3>${slots||`<p class="sub">This helmet has no attachment slots.</p>`}${hs}
+    ${parts.length?`<button class="btn" id="strip" type="button">Remove everything</button>`:""}<div class="src">Anything that can't go with what you already picked is locked until you remove the part blocking it.${it.noEyes?" This helmet also blocks eyewear.":""}</div></div>
+  <div><h3 class="bt">Your build</h3><div>${headSVG(armor)}</div><div>${headHTML(armor,mods.length?"Protection with this build":"Protection as bought")}</div>
+    <div><div class="lab">Total cost</div><div class="price" style="margin:0">${none.length===all.length?"Not sold":rub(cost)}</div><div class="sub">${none.length&&none.length<all.length?`Leaves out ${none.length} part${none.length>1?"s":""} with no cash price`:parts.length?`Helmet and ${parts.length} part${parts.length>1?"s":""}`:"Helmet only"}</div></div>
+    <div class="pen">Move <b>${pens[0]}%</b>, turn <b>${pens[1]}%</b>, ergo <b>${pens[2]}%</b><br>Weighs ${wt===null?"unknown":wt+" kg"}</div>
+    <div><div class="lab">Helmet alone</div>${priceHTML(it)}</div>${/^https:/.test(it.wiki||"")?`<div><a href="${esc(it.wiki)}" target="_blank" rel="noopener">Open the wiki page</a></div>`:""}</div></div>`;
+  $("x").onclick=()=>$("dlg").close();
+  if($("strip")) $("strip").onclick=()=>{ H.builds[it.id]={}; redraw(it); };
+  $("dlg").querySelectorAll("select[data-path]").forEach(s=>s.onchange=()=>{
+    const p=s.dataset.path; Object.keys(build).forEach(k=>{ if(k===p||k.startsWith(p+"/")) delete build[k]; });
+    if(s.value&&!blockers(it,build,s.value,p).length) build[p]=s.value;
+    redraw(it,s.id); });
+  if(worn(it)) drawLoadout();
+  if(!$("dlg").open){ $("dlg").showModal(); $("dlg").scrollTop=0; }
+  if(focus&&$(focus)) $(focus).focus({preventScroll:true});
+}
+function redraw(it,focus){ const y=$("dlg").scrollTop; openHelmet(it,focus); $("dlg").scrollTop=y; }
+
+/* ---------- events ---------- */
+document.querySelectorAll(".tabs button").forEach((b,i,all)=>{
+  b.onclick=()=>{
+    const was=kind(); S.saved[was]=readState(); S.tab=b.dataset.tab;
+    if(kind()!==was){ if(S.saved[kind()]) writeState(S.saved[kind()]); else{ applyPick(PICKS[kind()][0][0]); return; } } else sortOptions(S.pick&&S.pick!=="fast"?"best":$("sort").value);
+    render(); };
+  b.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(d){ const n=all[(i+d+all.length)%all.length]; n.focus(); n.click(); } };
+});
+["q","maxp"].forEach(id=>$(id).oninput=manual);
+["hcls","masks","mode","side","plate","reach","pen","pn","sort"].forEach(id=>$(id).onchange=manual);
+$("rmin").oninput=()=>{ if(+$("rmin").value>+$("rmax").value) $("rmin").value=$("rmax").value; manual(); };
+$("rmax").oninput=()=>{ if(+$("rmax").value<+$("rmin").value) $("rmax").value=$("rmin").value; manual(); };
+$("areaList").onchange=e=>{ e.target.checked?S.areas.add(e.target.value):S.areas.delete(e.target.value); manual(); };
+$("featList").onchange=e=>{ e.target.checked?S.want.add(e.target.value):S.want.delete(e.target.value); manual(); };
+$("pockList").onchange=e=>{ e.target.checked?S.pockets.add(e.target.value):S.pockets.delete(e.target.value); manual(); };
+$("picks").onclick=e=>{ const b=e.target.closest("button"); if(b){ const id=b.dataset.pick; applyPick(id); $("picks").querySelector(`[data-pick=${id}]`).focus(); } };
+$("buy").onchange=render;          // stays on across tabs and quick picks
+$("clear").onclick=()=>{ $("buy").checked=false; applyPick("all"); };
+$("refresh").onclick=load;
+$("list").onclick=e=>{ const b=e.target.closest(".name"); if(b) openItem(b.dataset.id); };
+$("dlg").onclick=e=>{ if(e.target===$("dlg")) $("dlg").close(); };
+const closeDD=(except,focus)=>document.querySelectorAll(".dd[open]").forEach(d=>{ if(d!==except){ d.open=false; if(focus) d.querySelector("summary").focus(); } });
+document.addEventListener("click",e=>closeDD(e.target.closest(".dd")));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeDD(null,true); });
+if(matchMedia("(max-width:640px)").matches) $("panel").open=false;
+/* ======================  LOADOUT  =====================================
+   One rule here is written by hand because the live data doesn't carry it:
+   an armored rig can't be worn together with body armor.
+   ====================================================================== */
+const LO={helmet:null,mask:null,armor:null,rig:null,plates:{},note:""};
+const loGet=k=>LO[k]?S.items.find(i=>i.id===LO[k])||null:null;
+const loSlot=it=>it.helmet?(it.mask?"mask":"helmet"):it.tab==="body"?"armor":"rig";
+const worn=it=>LO[loSlot(it)]===it.id;
+const eqLabel=on=>on?"Unequip":"Equip";
+const eqBtn=it=>`<button type="button" class="btn eq" data-eq="${esc(it.id)}" aria-pressed="${worn(it)}" aria-label="${eqLabel(worn(it))} ${esc(it.name)}">${eqLabel(worn(it))}</button>`;
+function toggleEquip(id){
+  const it=S.items.find(i=>i.id===id); if(!it) return;
+  const k=loSlot(it), off=[]; LO.note="";
+  if(LO[k]===id) LO[k]=null;
+  else{
+    const drop=(s,why)=>{ const o=loGet(s); LO[s]=null; if(o) off.push(`${o.name} came off. ${why}`); };
+    if(k==="rig"&&it.tab==="rig") drop("armor","An armored rig can't be worn with body armor.");
+    if(k==="armor"&&(loGet("rig")||{}).tab==="rig") drop("rig","An armored rig can't be worn with body armor.");
+    const other=k==="mask"?"helmet":k==="helmet"?"mask":null, o=other&&loGet(other);
+    if(o&&clash(H.items[it.id],H.items[o.id])) drop(other,"It doesn't fit with "+it.name+".");
+    LO[k]=id; LO.note=off.join(" ");
+  }
+  drawLoadout();
+}
+/* ---------- plates ---------- */
+const carrier=()=>loGet("armor")||((loGet("rig")||{}).tab==="rig"?loGet("rig"):null);
+function plateSlots(it){                         // both sides become one choice when they take the same plates
+  const o=["front","back"].filter(k=>it.fits[k]).map(k=>({ks:[k],label:k==="front"?"Front plate":"Back plate"})), l=it.fits.left, r=it.fits.right;
+  if(l&&r&&[...l].sort().join()===[...r].sort().join()) o.push({ks:["left","right"],label:"Side plates (both)"});
+  else{ if(l) o.push({ks:["left"],label:"Left side plate"}); if(r) o.push({ks:["right"],label:"Right side plate"}); }
+  return o;
+}
+const byPrice=(a,b)=>(S.plates[a].price??1e12)-(S.plates[b].price??1e12)||(S.plates[a].weight||0)-(S.plates[b].weight||0);
+function plateAt(it,k,level){                    // cheapest plate of that class, or the next class down this slot has
+  const ids=it.fits[k], cs=ids.map(id=>S.plates[id].cls||0), c=Math.max(...cs.filter(x=>x<=level));
+  return c>0?ids.filter(id=>S.plates[id].cls===c).sort(byPrice)[0]:null;
+}
+const setLevel=(it,level)=>{ const p={}; if(level) Object.keys(it.fits).forEach(k=>{ const id=plateAt(it,k,level); if(id) p[k]=id; }); LO.plates[it.id]=p; };
+const levels=it=>[...new Set(Object.values(it.fits).flat().map(id=>S.plates[id].cls||0))].filter(Boolean).sort((a,b)=>b-a);
+function levelNow(it){
+  const p=LO.plates[it.id]||{}, ks=Object.keys(it.fits); if(!ks.some(k=>p[k])) return "";
+  const l=levels(it).filter(n=>ks.every(k=>(p[k]||null)===plateAt(it,k,n))); return l.length?String(l[l.length-1]):"mix";
+}
+function platesPick(it){
+  const slots=plateSlots(it); if(!slots.length) return `<div class="sub">No plate slots. You get the built-in armor only.</div>`;
+  const p=LO.plates[it.id]||{}, now=levelNow(it);
+  return `<label class="f">Plate level<select id="loLevel"><option value="">No plates</option>${levels(it).map(n=>`<option value="${n}" ${now===String(n)?"selected":""}>Class ${n}</option>`).join("")}${now==="mix"?`<option value="mix" selected>Custom mix</option>`:""}</select></label>
+  <details class="fits" id="loExact" ${LO.exact||now==="mix"?"open":""}><summary>Pick exact plates</summary>${slots.map(s=>{ const cur=p[s.ks[0]]||"", g={}; [...it.fits[s.ks[0]]].sort(byPrice).forEach(id=>{ const c=S.plates[id].cls||0; (g[c]=g[c]||[]).push(id); });
+    return `<label class="f">${s.label}<select id="lo_${s.ks[0]}" data-plate="${s.ks.join(" ")}"><option value="">Empty</option>${Object.keys(g).sort((a,b)=>b-a).map(c=>`<optgroup label="${+c?"Class "+c:"Class unknown"}">${g[c].map(id=>`<option value="${esc(id)}" ${id===cur?"selected":""}>${esc((+c?c+": ":"")+S.plates[id].name+", "+(S.plates[id].price===null?"not sold":rub(S.plates[id].price)))}</option>`).join("")}</optgroup>`).join("")}</select></label>`; }).join("")}</details>`;
+}
+/* ---------- panel ---------- */
+function classRows(g){ return `<div class="cls">${Object.keys(g).sort((a,b)=>(+b||0)-(+a||0)).map(c=>`<span class="k k${c}">${c==="u"?"Unknown":"Class "+c}</span><span>${esc(g[c].join(", "))}</span>`).join("")}</div>`; }
+function drawLoadout(){
+  const box=$("lo"), hel=loGet("helmet"), mask=loGet("mask"), armor=loGet("armor"), rig=loGet("rig"), body=carrier();
+  const focus=box.contains(document.activeElement)?document.activeElement.id:"", y=box.scrollTop;
+  const build=hel?H.builds[hel.id]||{}:{}, parts=Object.values(build).map(id=>H.items[id]).filter(Boolean);
+  const plates=body?Object.entries(LO.plates[body.id]||{}).filter(([k,id])=>body.fits[k]&&S.plates[id]):[], pl=Object.fromEntries(plates);
+  const gear=[hel,mask,armor,rig].filter(Boolean), all=[...gear,...parts,...plates.map(x=>S.plates[x[1]])];
+  // figures
+  const head={}; [hel,mask,...parts].filter(Boolean).forEach(o=>Object.keys(o.armor).forEach(k=>head[k]=Math.max(head[k]||0,o.armor[k])));
+  const fig=body||{built:{},plates:{}}, plc=Object.fromEntries(plates.map(([k,id])=>[k,S.plates[id].cls||"?"]));
+  // gear rows
+  const tab={helmet:"helmet",armor:"body",rig:"rig"};
+  const row=(k,label,it,extra,empty)=>`<div class="lor"><div class="lab">${label}</div>${it?`<div class="lon"><button type="button" class="link" id="lo_open_${k}" data-open="${esc(it.id)}">${esc(it.name)}</button><button type="button" class="link rm" id="lo_rm_${k}" data-eq="${esc(it.id)}" data-plain aria-label="Take off ${esc(it.name)}">Remove</button></div>${extra||""}`:empty||`<button type="button" class="link" id="lo_go_${k}" data-go="${tab[k]}">Choose one</button>`}</div>`;
+  const helX=hel?`${parts.length?`<div class="sub">With ${esc(parts.map(o=>o.name).join(", "))}</div>`:""}${hel.slots.length?`<button type="button" class="link" id="lo_parts" data-open="${esc(hel.id)}">${parts.length?"Change parts":"Add parts"}</button>`:""}`:"";
+  // things that can't be worn together because of attached parts
+  const bad=mask?[...new Set(parts.filter(o=>clash(o,H.items[mask.id])).map(o=>o.name))]:[];
+  const warn=[LO.note,bad.length?`${mask.name} doesn't fit with ${bad.join(" and ")}. Take one of them off.`:""].filter(Boolean);
+  // stats
+  let stats="";
+  if(gear.length){
+    const pr=o=>o.flea!==null?o.flea:o.trader?o.trader.price:null, none=all.filter(o=>pr(o)===null), cost=all.reduce((n,o)=>n+(pr(o)||0),0);
+    const inc=[body&&body.flea===null&&body.trader&&body.trader.plated&&plates.length?body:null,hel&&hel.flea===null&&hel.trader&&hel.trader.plated&&parts.length?hel:null].filter(Boolean);
+    const wt=all.every(o=>typeof o.weight==="number")?Math.round(all.reduce((n,o)=>n+o.weight,0)*100)/100+" kg":"Unknown";
+    const armored=all.filter(o=>!(o.type&&!/Armor|Helmet/.test(o.type))), pen=[0,1,2].map(i=>armored.some(o=>!o.pens||o.pens[i]===null)?"Unknown":Math.round(armored.reduce((n,o)=>n+o.pens[i],0)*10)/10+"%");
+    const g={}, put=(c,n)=>(g[c||"u"]=g[c||"u"]||[]).push(n);
+    if(plc.front&&plc.front===plc.back) put(+plc.front,"Front and back plates"); else{ if(plc.front) put(+plc.front,"Front plate"); if(plc.back) put(+plc.back,"Back plate"); }
+    if(plc.left&&plc.left===plc.right) put(+plc.left,"Side plates"); else{ if(plc.left) put(+plc.left,"Left side plate"); if(plc.right) put(+plc.right,"Right side plate"); }
+    if(body){ const b={}; Object.keys(body.built).forEach(a=>{ const c=body.built[a]||"u"; (b[c]=b[c]||[]).push(a); }); Object.keys(b).forEach(c=>merge(b[c]).forEach(n=>put(+c,n))); }
+    const hg={}; Object.keys(head).forEach(k=>(hg[head[k]||"u"]=hg[head[k]||"u"]||[]).push(H.names[k]||k));
+    const hs=hel||mask, note=hs?headsetNote(hs,hel&&mask?{...build,"@mask":mask.id}:hel?build:{}):null;
+    const stat=(n,v,s)=>`<div><dt>${n}</dt><dd>${v}${s?`<small>${s}</small>`:""}</dd></div>`;
+    stats=`<dl class="los">
+      ${stat("Total cost",none.length===all.length?"Not sold":rub(cost),none.length&&none.length<all.length?`Leaves out ${none.length} not sold`:"")}
+      ${stat("Total weight",wt,"Without loot")}
+      ${stat("Move speed",pen[0])}${stat("Turn speed",pen[1])}${stat("Ergonomics",pen[2])}
+      ${stat("Rig storage",rig?rig.cells===null?"Unknown":rig.cells+" cells":"No rig")}</dl>
+      ${inc.length?`<p class="sub">The trader price for ${esc(inc.map(o=>o.name).join(" and "))} already includes some parts, so the real total may be lower.</p>`:""}
+      ${Object.keys(hg).length?`<div class="lab">Head protection</div>${classRows(hg)}`:""}
+      ${body?`<div class="lab">Body protection</div>${Object.keys(g).length?classRows(g):`<div>None until you add plates</div>`}`:""}
+      ${note?`<div class="lab">Headset</div><div class="hs${note.warn?" warn":""}">${esc(note.t)}</div>`:""}`;
+  }
+  box.innerHTML=`<div class="loh"><h2 id="loT">Your loadout</h2><button type="button" class="btn" id="loClear" ${gear.length?"":"disabled"}>Clear loadout</button><button type="button" class="btn" id="loClose">Close</button></div>
+  ${warn.length?`<div class="approx" role="status">${esc(warn.join(" "))}</div>`:""}
+  <div class="lohead"><div>${headSVG(head)}</div><div>${row("helmet","Helmet",hel,helX,mask?`<div class="sub">None</div>`:"")}${mask?row("mask","Face mask",mask):""}</div></div>
+  <div class="lobody">${bodySVG(fig,plc)}</div>
+  ${row("armor","Body armor",armor,armor?platesPick(armor):"",body&&!armor?`<div class="sub">Built into your rig</div>`:"")}
+  ${row("rig",body&&!armor?"Armored rig":"Rig",rig,body&&body===rig?platesPick(rig):"",armor?`<button type="button" class="link" id="lo_go_rig" data-go="chest">Choose a chest rig</button>`:"")}
+  <div class="lostats"><h3 class="bt">Stats</h3>${stats||`<p class="sub" style="margin:0">Press Equip on a helmet, armor or rig to start.</p>`}</div>`;
+  $("loBar").textContent=gear.length?`Your loadout (${gear.length} item${gear.length>1?"s":""})`:"Your loadout";
+  document.querySelectorAll("[data-eq]:not([data-plain])").forEach(b=>{ const it=S.items.find(i=>i.id===b.dataset.eq), on=!!it&&worn(it); b.setAttribute("aria-pressed",on); b.textContent=eqLabel(on); if(it) b.setAttribute("aria-label",eqLabel(on)+" "+it.name); const li=b.closest(".item"); if(li) li.classList.toggle("worn",on); });
+  box.scrollTop=y; if(focus){ const f=$(focus); (f&&!f.disabled?f:$("loT")).focus({preventScroll:true}); }
+  saveLoadout();
+}
+/* Remembered in this browser only. If the browser blocks it, the loadout just starts empty next time. */
+function saveLoadout(){ if(!S.items.length) return; try{ const b=LO.helmet&&H.builds[LO.helmet]; localStorage.setItem("tarkov-loadout",JSON.stringify({helmet:LO.helmet,mask:LO.mask,armor:LO.armor,rig:LO.rig,plates:LO.plates,build:b||{}})); }catch(e){} }
+let loRestored=false;
+function restoreLoadout(){
+  if(!loRestored){ loRestored=true; try{ const o=JSON.parse(localStorage.getItem("tarkov-loadout")||"{}")||{}; ["helmet","mask","armor","rig"].forEach(k=>LO[k]=typeof o[k]==="string"?o[k]:null); if(o.plates&&typeof o.plates==="object") LO.plates=o.plates; if(LO.helmet&&o.build&&typeof o.build==="object") H.builds[LO.helmet]=o.build; }catch(e){} }
+  ["helmet","mask","armor","rig"].forEach(k=>{ const it=loGet(k); if(!it||loSlot(it)!==k) LO[k]=null; });       // drop anything the live data no longer has
+  Object.keys(LO.plates).forEach(id=>{ const it=S.items.find(i=>i.id===id), p=LO.plates[id]||{}; if(!it||!it.fits){ delete LO.plates[id]; return; } Object.keys(p).forEach(k=>{ if(!it.fits[k]||!it.fits[k].includes(p[k])) delete p[k]; }); });
+  Object.keys(H.builds).forEach(id=>{ const o=H.items[id], b=H.builds[id]; if(!o){ delete H.builds[id]; return; }
+    Object.keys(b).sort((x,y)=>x.length-y.length).forEach(p=>{ const at=p.lastIndexOf("/"), par=at<0?o:H.items[b[p.slice(0,at)]], sl=par&&par.slots.find(s=>s.id===p.slice(at+1)); if(!sl||!sl.can.includes(b[p])) delete b[p]; }); });
+  drawLoadout();
+}
+const loShow=on=>{ document.body.classList.toggle("loopen",on); $("loBar").setAttribute("aria-expanded",on); (on?$("loClose"):$("loBar")).focus(); };
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-eq]"); if(b) toggleEquip(b.dataset.eq); });
+$("loBar").onclick=()=>loShow(true);
+$("lo").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="loClear"){ Object.assign(LO,{helmet:null,mask:null,armor:null,rig:null,plates:{},note:""}); H.builds={}; drawLoadout(); }
+  else if(b.id==="loClose") loShow(false);
+  else if(b.dataset.open) openItem(b.dataset.open);
+  else if(b.dataset.go){ if(document.body.classList.contains("loopen")) loShow(false); document.querySelector(`.tabs [data-tab=${b.dataset.go}]`).click(); $("countRow").scrollIntoView({block:"nearest"}); }
+};
+$("lo").onchange=e=>{
+  const it=carrier(), s=e.target; if(!it) return; LO.note="";
+  if(s.id==="loLevel"){ if(s.value!=="mix") setLevel(it,+s.value); }
+  else if(s.dataset.plate){ const p=LO.plates[it.id]=LO.plates[it.id]||{}; s.dataset.plate.split(" ").forEach(k=>{ if(s.value) p[k]=s.value; else delete p[k]; }); }
+  drawLoadout();
+};
+$("lo").addEventListener("toggle",e=>{ if(e.target.id==="loExact") LO.exact=e.target.open; },true);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.body.classList.contains("loopen")&&!$("dlg").open) loShow(false); });
+drawLoadout();
+applyPick("late"); load();
+</script>
+</body>
+</html>
